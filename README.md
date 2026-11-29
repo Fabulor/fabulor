@@ -17,6 +17,7 @@
 [![Licence: GPLv3][licence-badge]][licence-link]
 [![.NET 8.0][dot-net-badge]][dot-net-link]
 [![IRCv3 Client][ircv3-badge]][ircv3-link]
+[![ChatGPT Powered][openai-badge]][openai-link]
 
 [![Download Latest Release][download-badge]][latest-release-link]
 </div>
@@ -94,5 +95,8 @@ Security review and hardening were assisted by OpenAI Codex through threat analy
 
 [ircv3-badge]: https://img.shields.io/badge/IRCv3-client-orange?style=flat-square
 [ircv3-link]: https://ircv3.net/
+
+[openai-badge]: https://img.shields.io/badge/ChatGPT-Powered-74aa9c?logo=openai&logoColor=white
+[openai-link]: https://chatgpt.com/
 
 [download-badge]: https://img.shields.io/badge/Download-Latest%20Release-brightgreen?style=for-the-badge
