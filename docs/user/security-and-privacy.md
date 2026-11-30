@@ -1,8 +1,5 @@
 # Security And Privacy
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Fabulor is an IRC client. It connects to services selected by the user and
 stores configuration and optional conversation data on the local computer.
 Security therefore depends on Fabulor, Windows, the chosen IRC network or
@@ -105,9 +102,9 @@ does not make IRC activity anonymous or end-to-end encrypted.
 - Use proxy authentication only when required, and protect the profile because
   those credentials are saved there.
 
-Fabulor's reviewed SOCKS5 path supports no authentication or username/password
-authentication. SOCKS4 remains available pending a separate product decision,
-but it lacks the authentication and addressing features of SOCKS5.
+Fabulor's SOCKS5 path supports no authentication or username/password
+authentication. SOCKS4 is deprecated and remains available for existing
+configurations. Use SOCKS5 when the proxy supports it.
 
 ## Direct Chat And File Transfers
 

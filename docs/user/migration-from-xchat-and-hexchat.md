@@ -1,8 +1,5 @@
 # Migrating From XChat Or HexChat
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Fabulor descends from XChat, HexChat, and ZoiteChat, so many IRC concepts will
 be familiar. It is nevertheless a separate Windows 11 x64 application with a
 GTK4 interface, its own profile, and its own add-on contracts. Treat migration
@@ -198,7 +195,7 @@ safe mode, manifest capabilities, and troubleshooting.
 | `.zct` colour themes | Retired; use `.hct` |
 | Built-in Identd | Retired |
 | Wingate proxy mode | Retired; a saved selection is treated as disabled |
-| SOCKS4 | Retained pending a separate review |
+| SOCKS4 | Deprecated. Existing settings still work, and SOCKS5 is the migration path. |
 | SOCKS5 | Supported for IRC and DCC TCP connections |
 | Winamp or media-player integration | Retired |
 | Inherited update checker | Retired; use only project-issued installers |

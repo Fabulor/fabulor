@@ -1,8 +1,5 @@
 # Networks And Connections
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Fabulor stores connection details as named networks. Each network may contain
 one or more IRC servers, its own identity and login settings, autojoin
 channels, and commands to run after connection.
@@ -253,8 +250,9 @@ SOCKS5 supports unauthenticated and username/password negotiation in Fabulor.
 If the server tab reports that the proxy rejected every offered authentication
 method, make the authentication setting match the proxy configuration.
 
-SOCKS4 remains visible for legacy compatibility but is not the recommended
-choice for new configuration.
+**SOCKS4 (deprecated)** remains available for existing configurations. Use
+**SOCKS5** for new setups and confirm SOCKS5 support with your proxy provider
+before switching an existing connection.
 
 ## Connection Health
 

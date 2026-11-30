@@ -132,6 +132,7 @@ struct _GtkXText
 	xtext_buffer *buffer;
 	xtext_buffer *orig_buffer;
 	xtext_buffer *selection_buffer;
+	GtkEventController *drag_controller;
 
 	GtkAdjustment *adj;
 	GtkAdjustment *hadj;

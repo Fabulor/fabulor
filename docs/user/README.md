@@ -4,11 +4,9 @@ This directory is the single source for Fabulor user documentation. GitHub
 renders the Markdown files directly, and any future documentation site must be
 generated from these same files rather than maintained separately.
 
-The manual describes the supported Windows 11 x64 product. Instructions must be
-verified against an installed release candidate before they are marked
-complete. Historical XChat and HexChat documentation may inform the structure
-and IRC concepts, but Fabulor's current interface and behaviour are
-authoritative.
+The manual describes Fabulor on Windows 11 x64. Fabulor's current interface
+and behaviour are the reference for these instructions. Historical XChat and
+HexChat documentation may inform the structure and IRC concepts.
 
 ## Available
 
@@ -31,12 +29,11 @@ authoritative.
 
 ## Release Verification
 
-The [Activity List](main-window.md#activity-list) and shortened-name guidance
-reflect the accepted 1.0.8 portable build. The
-[1.0.9 patch record](../../To-Do.md#109-patch) covers the in-place upgrade and
-the maintainer's installed check of channel-tree activity colours. The
-[User Documentation checklist](../../To-Do.md#user-documentation) records the
-completed screenshot privacy review and remaining installed walkthroughs.
+The [User Documentation checklist](../../To-Do.md#user-documentation) records
+installed checks and remaining walkthroughs. The 1.1.0 release records
+verification of the [keyboard fixes and optional SDK](../../To-Do.md#110-release-candidate).
+The [main window guide](main-window.md#keyboard-and-accessibility) records the
+Narrator limitation observed in 1.1.1.
 
 Plugin authors should use the separate
 [plugin authoring guides](../plugin-authoring-guides.md).
@@ -68,12 +65,14 @@ manual, but substantial passages must not be copied. The
 [reference map](hexchat-reference-map.md) records how each historical HexChat
 chapter is handled.
 
-The user manual limits external links to the two approved theme sources:
+Use these approved sources for optional theme downloads:
 
 - [HexChat colour themes](https://hexchat.github.io/themes.html), for optional
   `.hct` colour themes; and
 - [OpenDesktop](https://www.opendesktop.org/), the approved source for optional
   GTK4 desktop themes.
 
-All Fabulor downloads, instructions, support, security information, and plugin
-documentation must use repository-relative links.
+Use repository-relative links for Fabulor downloads, guides, security
+information and plugin documentation. Use direct links for Fabulor GitHub
+issues, issue forms and network-operator documentation for network-specific
+commands.

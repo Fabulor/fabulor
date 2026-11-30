@@ -181,6 +181,49 @@ static void test_wrapped (void)
  finish (&f);
 }
 
+static void test_click_and_drag_selection (void)
+{
+ const char *body = "alpha caf\303\251 beta";
+ Fixture f = fixture (FALSE);
+ GtkWidget *widget = GTK_WIDGET (f.text);
+ textentry *ent;
+ char *copy;
+ int length, word_x, end_x;
+
+ gtk_widget_allocate (widget, 600, 400, -1, NULL);
+ gtk_xtext_append (f.text->buffer, (unsigned char *) body, -1, 1);
+ ent = f.text->buffer->text_last;
+ word_x = ent->indent + gtk_xtext_text_width (f.text, ent->str, 7) + 1;
+ end_x = ent->indent + gtk_xtext_text_width (f.text, ent->str, ent->str_len) + 1;
+
+ g_assert_false (gtk_xtext_drag_begin (widget, word_x, 1, 0, NULL));
+ gtk_xtext_button_press (widget, 1, 2, word_x, 1, 0, NULL);
+ gtk_xtext_drag_update (widget, word_x + 1, 1, 0, NULL);
+ gtk_xtext_drag_end (widget, word_x + 1, 1, 0, NULL);
+ g_assert_true (gtk_xtext_button_release (widget, 1, word_x + 1, 1, 0, NULL));
+ f.text->selection_buffer = f.text->buffer;
+ copy = gtk_xtext_selection_get_text (f.text, &length);
+ g_assert_cmpstr (copy, ==, "caf\303\251");
+ g_free (copy);
+
+ gtk_xtext_button_press (widget, 1, 3, word_x, 1, 0, NULL);
+ g_assert_false (gtk_xtext_drag_begin (widget, word_x, 1, 0, NULL));
+ g_assert_true (gtk_xtext_button_release (widget, 1, word_x, 1, 0, NULL));
+ gtk_xtext_drag_end (widget, word_x, 1, 0, NULL);
+ copy = gtk_xtext_selection_get_text (f.text, &length);
+ g_assert_cmpstr (copy, ==, body);
+ g_free (copy);
+
+ gtk_xtext_button_press (widget, 1, 1, ent->indent, 1, 0, NULL);
+ g_assert_false (gtk_xtext_drag_begin (widget, ent->indent, 1, 0, NULL));
+ gtk_xtext_drag_update (widget, end_x, 1, 0, NULL);
+ gtk_xtext_drag_end (widget, end_x, 1, 0, NULL);
+ copy = gtk_xtext_selection_get_text (f.text, &length);
+ g_assert_cmpstr (copy, ==, body);
+ g_free (copy);
+ finish (&f);
+}
+
 static int check_nickname (GtkWidget *widget, char *word)
 {
  (void) widget;
@@ -267,6 +310,7 @@ int main (int argc, char **argv)
  g_test_add_func ("/xtext/selection/formatted-body", test_formatted_body);
  g_test_add_func ("/xtext/selection/prefix-identity", test_prefix_identity);
  g_test_add_func ("/xtext/selection/wrapped-line", test_wrapped);
+ g_test_add_func ("/xtext/selection/click-and-drag", test_click_and_drag_selection);
  g_test_add_func ("/xtext/nickname/fixed-limit-identity", test_fixed_nickname);
  g_test_add_func ("/xtext/nickname/action-and-disabled-limit", test_fixed_action_and_disabled_limit);
  return g_test_run ();

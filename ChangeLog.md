@@ -9,6 +9,26 @@ Unreleased entries describe changes under development or release review.
 The first stable release and its preceding release-candidate series are
 recorded separately below.
 
+## 1.1.2 — 2026-12-01
+
+### Fixed
+
+- Preserve the installed `irc://` and `ircs://` handlers during upgrades.
+- Run Repair in the installed Setup bundle to prevent unattended Repair from
+  removing the application after a successful repair.
+- Restore double-click word selection in the chat transcript.
+- Show the result of `/CLEAR` in the originating transcript. Keep the
+  confirmation out of conversation logs and saved scrollback.
+- Keep other server groups collapsed when the mouse wheel switches channels.
+
+### Changed
+
+- Use the native GTK emoji chooser for the smiley button and keyboard
+  shortcuts. Retire the superseded custom builder.
+- Mark SOCKS4 as deprecated in Preferences. Existing SOCKS4 settings continue
+  to work, and SOCKS5 is the recommended migration path.
+- Update the user manual and document the plan for future inline image previews.
+
 ## 1.1.1 — 2026-11-28
 
 ### Fixed

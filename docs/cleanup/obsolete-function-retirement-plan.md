@@ -1,6 +1,6 @@
 # Obsolete Function Retirement Plan
 
-Last updated: 2026-07-29
+Last updated: 2026-12-01
 
 ## Purpose
 
@@ -22,6 +22,8 @@ obsolete, unsafe, inert, or outside Fabulor's product scope.
 - `Accepted`: installed-client testing passes.
 - `Published`: accepted work is committed and pushed to a pull request.
 - `Deferred`: intentionally retained until a later cleanup stage.
+- `Deprecated`: still supported for existing configurations. Users are
+  encouraged to migrate before a separate retirement decision.
 
 ## Retirement Order
 
@@ -30,7 +32,7 @@ obsolete, unsafe, inert, or outside Fabulor's product scope.
 | 1 | Built-in Identd service | Published | Ignore old `identd_server` and `identd_port` keys and omit them on the next canonical configuration write. |
 | 2 | `gui_ulist_style` | Published | Ignore the inert saved key and omit it on the next canonical configuration write. |
 | 3 | Wingate proxy mode | Published | Preserve all other proxy numeric values; treat saved Wingate selection value `1` as disabled. |
-| 4 | SOCKS4 proxy mode | Proposed | Review usage, security, DNS, IPv6, and migration impact before deciding. |
+| 4 | SOCKS4 proxy mode | Deprecated | Preserve stored value `2` and connection behaviour while users migrate to SOCKS5. |
 | 5 | Retained Perl source and residual configuration | Published | Perl source and residual configuration are retired from the supported C#/Python/Tcl plugin model. |
 | 6 | Other inert configuration keys | Published | `text_transparent` and `irc_cap_server_time` are retired; audit any further keys individually. |
 | 7 | Manual password and client-certificate helper actions | Implemented | Use Credential Manager by default in installed mode, migrate legacy plaintext automatically, and retain import/details/removal for externally issued client certificates. |
@@ -191,7 +193,7 @@ Validation:
 - disabling authentication against an authenticated proxy is rejected rather
   than silently downgraded
 
-SOCKS4 remains `Proposed` and was not changed by this work.
+The [SOCKS4 deprecation decision](#socks4-proxy-mode) is tracked separately.
 
 ## Implemented Consolidation
 
@@ -242,13 +244,16 @@ Validation:
 
 ### SOCKS4 Proxy Mode
 
-Status: `Proposed`
+Status: `Deprecated`. Retirement has no scheduled release.
 
-SOCKS4 lacks modern authentication, DNS, and IPv6 behavior, but it remains a
-real proxy protocol rather than an inert setting. Before removal, determine
-whether Fabulor users rely on it and whether SOCKS5 is an adequate migration
-path. Any decision must preserve the numeric values of the retained proxy
-types.
+Preferences labels SOCKS4 as deprecated. Existing explicit and automatic
+SOCKS4 connections continue working for IRC and DCC. For migration, confirm
+that the proxy server supports SOCKS5 and select it in Preferences.
+
+Any future removal must preserve the numeric values of the retained proxy
+types. Saved value `2` and automatic detection of SOCKS4 should produce an
+actionable error before making the connection. Review usage and compatibility
+before scheduling removal.
 
 ### Retained Perl Source And Residual Configuration
 

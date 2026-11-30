@@ -1,8 +1,5 @@
 # Troubleshooting
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Start with the smallest test that separates the failing part from the rest of
 Fabulor. Preserve the original profile and diagnostic files until the cause is
 understood.
@@ -312,13 +309,8 @@ may retain the cached value. See [DCC settings](settings-reference.md#dcc-and-fi
 - **ACTIVE with bytes transferred, then stalled:** investigate data/ACK handling,
   peer disconnection and rate limits separately from initial reachability.
 
-The local v1.0.7 candidate corrects competing Windows sender watches and
-fragmented acknowledgements. Focused successful installed DCC feedback is
-recorded in the [local validation record](../gtk4/local-1.0.7-validation.md#2026-11-07--outgoing-dcc-sender);
-it does not establish every direction, mode or network configuration. A transfer
-between clients on the same PC/LAN does not by itself verify Internet forwarding.
-A displayed remote checksum alone is not proof of completed receipt; compare
-hashes of the actual completed files when verifying integrity.
+Use peers on separate networks to test Internet forwarding. To verify a
+completed transfer, compare hashes of the actual files at both ends.
 
 ## Channels, Messages, And Commands
 

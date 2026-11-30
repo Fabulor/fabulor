@@ -26,6 +26,28 @@ Last reconciled: 2026-11-25 (1.0.9 release)
 - [x] Inno Setup, GTK3 packaging, Lua, Perl, and bundled user add-ons are
       retired from the supported product.
 
+## 1.1.2 Patch
+
+- [x] Verify [#341](https://github.com/Fabulor/fabulor/issues/341) in the client.
+      `/CLEAR` now shows the result in the originating transcript, with
+      separate success and failure messages for disk operations. The command
+      probe covered full and partial clears, `ALL`, `HISTORY`, `LOG`, and
+      malformed arguments. On 2026-12-01, the maintainer confirmed the feedback
+      issue was resolved in the client. The confirmation uses the transcript's
+      display-only path.
+- [x] Verify [#342](https://github.com/Fabulor/fabulor/issues/342) with a mouse
+      wheel in the client. The GTK tree probe confirms that selecting a later
+      server or channel leaves other groups collapsed and expands the selected
+      channel's group when needed. On 2026-12-01, the maintainer confirmed the
+      scrolling issue was resolved in the client.
+
+## 1.1.1 Patch
+
+- [x] Upgrade from the published 1.1.0 installer to 1.1.1. Quiet Setup
+      completed without a window, removed the 1.1.0 registration and left
+      exactly one Fabulor Setup 1.1.1 entry in Installed apps.
+      [Windows upgrade test](https://github.com/Fabulor/fabulor/actions/runs/46109292361/job/140868997814)
+
 ## 1.1.0 Release Candidate
 
 - [x] Integrate the optional OpenAI SDK, three TLS networks and the
@@ -67,8 +89,6 @@ Last reconciled: 2026-11-25 (1.0.9 release)
       showed no Fabulor entry after uninstall, one 1.0.9 entry after reinstall,
       and one 1.1.0 entry after upgrade. The MSI log confirmed that the
       upgrade removed the published 1.0.9 Setup registration.
-- [ ] For each subsequent release, upgrade from the previous published version
-      and check that Installed apps lists only the current Setup entry.
 - [x] Verify that Modify removes the bundled SDK while leaving Python and
       a manually installed OpenAI package available. Setup removed only
       `OpenAiSdkFeature`, the `openai-sdk` directory was removed, and embedded
@@ -267,10 +287,29 @@ On 2026-11-22, the maintainer confirmed that live testing of the
       supplied output shows MossIRC's normal reply to Alchera and a complete
       Fabulor OS/CPU reply to Barry. No extra self-VERSION lines appear in the
       supplied exchange; the away notice is normal network feedback.
-- [ ] Keep broader installed CTCP coverage separate: explicit self-query,
-      CPU-unavailable fallback, ACTION/DCC/custom-reply interactions and other
-      network/capability combinations. Exact original duplicate wire sequence
-      remains unconfirmed; no further code change is indicated by this retest.
+- [x] Verify live CTCP VERSION, ACTION, and custom replies in the installed
+      client. CPU-unavailable fallback is covered offline. The original
+      duplicate wire sequence remains unconfirmed.
+      On 2026-11-30, all 16 offline native cases and six source contracts
+      passed again on the 1.1.1 source. The maintainer also confirmed a
+      successful CTCP chat with an Eggdrop bot in the installed client.
+      On ZNC with `echo-message` enabled, an explicit self VERSION query
+      produced one well-formed Fabulor reply. An outgoing peer VERSION query
+      produced one reply from the peer with no extra reply from Fabulor.
+      ZNC acknowledged disabling `echo-message`, and CAP LIST confirmed its
+      absence. Repeating both queries produced one VERSION reply each, from
+      Fabulor for the self-query and from the peer for the outgoing query.
+      A peer received one `FABTEST OK` reply from the maintainer's configured
+      Fabulor client. The outgoing `FABTEST` appeared in the ZNC Raw Log,
+      and CAP LIST showed `echo-message` enabled. The supplied log showed
+      no matching echo. [ZNC's CTCP handler](https://github.com/znc/znc/blob/master/src/Client.cpp#L1409-L1444)
+      forwards custom requests without echoing them back to the client.
+      In the session reported as CTCP Chat, `/ME` appeared once in Fabulor
+      and the peer confirmed seeing it. `/ME` also appeared once in an IRC
+      channel through ZNC with `echo-message` enabled.
+      On direct Ergo Testnet, CAP LIST confirmed `echo-message`. The Raw Log
+      showed the outgoing `FABTEST` to the test channel and the matching
+      echo from the local nick. Fabulor sent no reply to the echo.
 
 - [x] Inventory registered local worktrees and compare private preparation
       changes with main; record the initial source/test/document inventory in
@@ -304,6 +343,8 @@ On 2026-11-22, the maintainer confirmed that live testing of the
       and cancel. Distinguish local bind failures, connection timeouts and
       ACTIVE data stalls. Network settings were changed manually by the
       maintainer, not by the code fix or automated tests.
+      On 2026-11-30, eight sender cases passed again using a synthetic
+      loopback payload, along with six source contracts.
 
 - [x] Correct message hit-testing after a clipped sender prefix. Newly appended
       entries can clamp their stored indent while rendering resets the body to
@@ -348,14 +389,35 @@ On 2026-11-22, the maintainer confirmed that live testing of the
       candidate: "This seems to working mopre appropriately. 👍" (2026-10-30).
       This supports improved correction behaviour, not separately reported
       results for every example or undo sequence.
-- [ ] Separately confirm the reported examples and undo in the installed
-      Windows-suggestion candidate: `sleke` → `sleek`, `btter` → `better`,
-      and the current Windows `Türkiye` suggestion.
-- [ ] Complete the broader auto-correct matrix: off-by-default/persistence,
-      Preferences enable/disable, Space and immediate Backspace, dictionary/
-      session-ignore behaviour, nicknames, commands, URL/paste/history/emoji,
-      tab changes, real Windows keyboard/IME and accessibility interactions.
-      Automated controller emissions are not installed platform acceptance.
+- [x] Verify the three reported spelling examples and undo in installed
+      Fabulor 1.1.1. On 2026-11-30, real Windows keystrokes in a disposable
+      disconnected `en_AU` profile corrected `sleke` to `sleek`, `btter`
+      to `better`, and `turkey` to `Türkiye` on Space. Immediate Backspace
+      restored each original spelling.
+- [x] Verify the broader installed auto-correct cases with Fabulor 1.1.1
+      on 2026-11-30 using a disposable profile and loopback IRC. Preferences
+      defaulted to off, enabling persisted after restart, and disabling took
+      effect with spell checking still on. Windows keystrokes verified Space
+      and immediate Backspace, command and URL protection, recalled input,
+      correction next to a picked emoji, and keyboard access to the input
+      context menu. A personal word persisted in the isolated dictionary,
+      Ignore All reset on restart, and a known nickname was protected across
+      channels on the same server. Keyboard tab switching preserved drafts
+      and cleared the special undo state.
+      Fourteen native widget cases and eleven source contracts passed. The
+      guarded Enchant smoke passed with copies of the installed DLLs and a
+      separate dictionary directory.
+- [x] Verify clipboard paste in the installed client. The maintainer
+      confirmed that pasted `btter` stayed unchanged on Space and that
+      typing `btter` by hand followed by Space corrected it to `better`.
+- [ ] Verify composition with an installed Windows IME. The native widget
+      suite already covers the IME pre-edit guard.
+- [ ] Investigate Narrator read-back in the installed Windows client.
+      On 2026-11-30, Caps Lock + Up Arrow read the current line in Notepad.
+      With the same shortcut in Fabulor 1.1.1, Narrator could not read the
+      chat input. It announced individual letters as they were typed. The
+      Windows accessibility inspection exposed only the Fabulor window
+      title. The Preferences checkbox announcement remains unverified.
 
 - [x] Implement Windows Sysinfo sound-device, physical network-adapter and
       matching chipset-controller name queries; add RAM/MEMORY alias handling,
@@ -426,8 +488,12 @@ On 2026-11-22, the maintainer confirmed that live testing of the
       verify the installed rule and rendered glyph size. On 2026-11-16 the
       maintainer confirmed a successful upgrade and normal picker sizing at
       250%. See the [validation record](docs/gtk4/local-1.0.7-validation.md#oversized-emoji-picker-at-250).
-- [ ] Retire the superseded custom emoji builder and reconcile its legacy tests
-      and packaging claims in a separate, contained cleanup after acceptance.
+- [x] Retire the superseded custom emoji builder and reconcile its legacy
+      tests and packaging claims. The smiley icon and both shortcuts use the
+      shared native GTK chooser. The transcript still uses its bundled flag
+      artwork. The Windows frontend build, GTK dependency probe, native emoji
+      tests under both font-map backends, and packaging checks passed. On
+      2026-12-01, the maintainer confirmed the picker behaved as expected.
 
 - [x] Ship long nickname and channel-name handling in 1.0.7. Nicknames clip
       to the available width in the transcript and user list. Channel names
@@ -570,15 +636,32 @@ The WinGet acceptance and Microsoft Store tracks are separate.
       manifest submission. Installation, RC12 upgrade, optional runtimes,
       uninstall and clean reinstallation passed. Burn detected the existing
       install; public WinGet package detection and Repair remain separate checks.
-- [ ] Exercise repair and uninstall once against the final signed or
-      release-candidate artefacts.
-- [ ] Run a final installed accessibility and keyboard-navigation pass over
-      the main window, Preferences, Server List, menus, transcript, and plugin
-      surfaces.
-- [ ] Run a final busy-channel and multi-network performance soak with
-      `ui-performance.log` enabled only for diagnosis.
-- [ ] Confirm release notes, version metadata, installer hashes, and bundled
-      runtime provenance before publishing `1.0.6`.
+- [x] Verify Repair and uninstall on a final Setup candidate. The maintainer
+      verified both with the [final 1.1.0 candidate](#110-release-candidate).
+      The [1.0.6 acceptance record](docs/gtk4/archive/validation-log.md#final-106-preparation--2026-10-04)
+      covers uninstall and clean reinstallation. Repair of 1.0.6 was
+      unverified.
+- [ ] Finish the installed accessibility and keyboard-navigation pass over
+      Preferences, Network List, menus, transcript and add-on windows. The
+      [1.1.0 retest](#110-release-candidate) covered the channel switcher, Find
+      and the installer SDK checkbox. Retest Narrator read-back after the
+      [open accessibility issue](#107-development-and-release) is resolved.
+- [x] Verify responsiveness in a busy channel during live use. The maintainer
+      reported no noticeable lag with the default UI settings in DALnet's
+      `#news-rss` feed on the [1.0.8 portable candidate](#108-release).
+- [x] Accept sustained performance with multiple networks connected. On
+      2026-12-01, the maintainer accepted the existing live-use evidence.
+      Earlier installed
+      [channel-switch latency testing](docs/gtk4/archive/validation-log.md#gtk4-stage-9-channel-switch-latency-acceptance-pass-39)
+      confirmed more responsive direct IRC and ZNC tab switching. Enable
+      `ui-performance.log` only when diagnosing an issue.
+- [x] Reconcile the [published 1.0.6 release](https://github.com/Fabulor/fabulor/releases/tag/v1.0.6)
+      with the [accepted candidate](docs/gtk4/archive/validation-log.md#final-106-preparation--2026-10-04).
+      The release notes are present and the published source revision matches
+      the local tag. The published Setup digest and checksum file match the
+      accepted installer, whose product version is 1.0.6. The recorded
+      production build supplied the bundled runtime, and package validation
+      confirmed that Setup embeds the accepted MSI.
 - [x] Implement the installed Windows registered-application boundary and
       guarded machine-level fallback claims for both `irc://` and `ircs://`
       without replacing another application's valid handler
@@ -586,10 +669,67 @@ The WinGet acceptance and Microsoft Store tracks are separate.
       installation of `v1.0.6-rc.6` confirmed both schemes, Windows Default
       Apps discovery, and preservation of the user's existing default-handler
       choice.
-- [ ] Verify clean install, upgrade, modify, repair, uninstall, and running and
-      closed-client dispatch for both registered IRC link schemes.
-- [ ] Record any remaining non-blocking visual or usability issues as separate
-      follow-up work instead of reopening the completed GTK4 migration.
+- [x] Finish the installed shell-link matrix for `irc://` and `ircs://`.
+      Both schemes opened the intended channel after the
+      [RC9 upgrade](docs/gtk4/archive/validation-log.md#rc9-irc-uri-upgrade-corrections-2026-08-27).
+      The affected 1.1.1 installation advertised Fabulor for both schemes,
+      but Windows resolved neither. The upgrade log showed Windows Installer
+      skipping both fallback writes before the outgoing MSI removed its keys.
+      The revised conditions allow Setup to rewrite Fabulor-owned fallbacks.
+      Isolated MSI tests passed for upgrade, Repair, uninstall and preserving
+      existing third-party command and delegated handlers. An expanded test
+      verified that a clean install with shell integration off leaves both
+      schemes alone. Modify removed and restored both named and fallback
+      handlers, and competing handlers survived both feature changes.
+      The local 1.1.1 Setup candidate passed bundle validation. All 4,477
+      install-directory files matched the published payload by SHA-256. The
+      maintainer's 2026-12-01 same-version upgrade left one Fabulor Setup
+      entry. MSI wrote both fallback handlers. The maintainer
+      checked that both schemes were set up correctly without changing the
+      Windows default apps. The Windows desktop session resolved both
+      schemes directly to Fabulor. Loopback tests of the registered launch
+      command with disposable profiles passed for both schemes. Each link
+      launched a closed client and joined the requested channel. With the
+      client running, the second link joined its target on the same IRC
+      connection. The TLS test used copies of the shipped binaries and a
+      private trust file. On the maintainer's installation, uninstall
+      removed both scheme registrations and the Installed Apps entry. Clean
+      reinstall restored both schemes and one entry. Cached Setup Repair
+      preserved them. Switching the MSI shell integration feature off and
+      back on removed and restored both named and fallback handlers. The
+      final install retained all 15 original features, and SHA-256 checks
+      matched all 1,180 backed-up profile files and 3,328 manually added
+      files. Native Windows shell activation launched the closed client and
+      joined the intended loopback channel for `irc://`. The `ircs://` link
+      reused that client and sent a TLS ClientHello to the local server.
+      The isolated TLS test covered the full encrypted channel join.
+- [x] Fix quiet Repair from a copy of the currently installed Setup bundle.
+      On 2026-12-01, the local 1.1.1 candidate run with `/quiet /repair`
+      handed Repair to its cached copy. The cached copy repaired the MSI
+      successfully. The original process then ran Burn cleanup, uninstalled
+      the repaired MSI, and returned exit code 0. The installed bundle now
+      plans its own maintenance. On a disposable Windows test package, the
+      old code reproduced the handoff. The fix restored a missing file in
+      quiet and passive Repair from both the standalone and cached copies,
+      retained the feature selection and registration, and preserved handoff
+      from a different bundle. The rebuilt production candidate passed
+      package validation.
+- [x] Run the expanded Windows CI Repair test against the production Setup.
+      On 2026-12-01, a clean Windows Server 2022 runner verified the candidate
+      SHA-256 and passed all four Repair cases. Quiet and passive Repair
+      restored a missing launcher from both the standalone and cached
+      copies, retained the original Setup entry, preserved the `irc://` and
+      `ircs://` handlers, and kept the optional SDK unselected. Both install
+      and uninstall cycles also passed.
+- [x] Verify an in-place upgrade from the IRC-links candidate to the Repair
+      upgrade candidate. On 2026-12-01, the upgrade completed without a restart.
+      Windows Installer reported the old product absent and all 15 features
+      installed on the new product. One Fabulor Setup 1.1.1 entry remained.
+      Both IRC scheme registrations and both SDK copies were present.
+- [x] Track outstanding usability findings as contained follow-ups. The
+      [1.0.7 follow-up](#107-development-and-release) records the emoji and
+      Narrator findings. [Optional Product Follow-Up](#optional-product-follow-up)
+      records the transcript word-selection finding.
 
 ### Release Watch List
 
@@ -601,91 +741,75 @@ The WinGet acceptance and Microsoft Store tracks are separate.
 
 ## User Documentation
 
-- [x] Establish `docs/user` as the versioned GitHub source for the Fabulor user
-      manual and map the historical HexChat documentation to current,
-      rewritten, verification-required, and retired topics.
-- [ ] Write and verify installation, first-start, first-connection, Network
-      List, TLS, SASL, ZNC, SOCKS5, auto-connect, and autojoin guidance.
-  - [x] Write the source-verified `getting-started.md` and
-        `networks-and-connections.md` drafts.
-  - [x] Record Windows clean-install and portable-mode testing, direct IRC
-        and ZNC connections, TLS, SOCKS5, reconnect and multi-network startup
-        in the [release gate](#10-release-gate). The
-        [1.0.9 upgrade](#109-patch) also preserved the existing profile and
-        add-ons.
-  - [ ] Walk through both guides on the installed build. Confirm the published
-        first-start, first-connection and Network List steps, including SASL,
-        auto-connect and autojoin.
-- [ ] Write and verify the main-window, transcript, input, user-list, menu,
-      tray, emoji, flag, clipboard, accessibility, and keyboard guidance.
-  - [x] Write the source-verified `main-window.md` draft.
-  - [x] Write the source-verified
-        [Keyboard Shortcuts](docs/user/keyboard-shortcuts.md) reference.
-  - [x] Add privacy-safe screenshots where they materially clarify the layout.
-  - [x] Record installed navigation, transcript selection, clipboard, tray,
-        emoji and flag tests in the [release gate](#10-release-gate) and
-        [1.0.7 validation](#107-development-and-release). The maintainer also
-        verified the 1.0.9 channel-tree activity fix in the installed client.
-  - [ ] Walk through the main-window guide on the installed build, including
-        keyboard navigation and accessibility.
-- [ ] Write and verify the built-in command, Preferences, themes, colours,
-      sounds, alerts, saved history, and logging guidance.
-  - [x] Write the source-verified `commands.md` draft.
-  - [x] Verify the optional Exec plugin with `/EXEC ping google.com` in the
-        installed client.
-  - [ ] Verify the other published command examples and context requirements
-        against the installed client.
-  - [x] Write the source-derived `settings-reference.md` draft covering every
-        live Windows `/SET` key, its value type, and its purpose.
-  - [x] Compare all 226 live Windows `/SET` registry entries with the settings
-        reference and verify names, value types, numeric-choice guidance,
-        sensitive-value warnings, retired-name guidance, and duplicates.
-  - [x] Write the source-verified `preferences.md` draft.
-  - [ ] Verify the Preferences page inventory, save/cancel behaviour, and
-        restart-required settings against an installed release candidate.
-  - [x] Write the source-verified `themes-and-colours.md` draft.
-  - [ ] Verify bundled and profile `.hct` selection, GTK4 archive import,
-        variants, System default, rollback, and recovery guidance against an
-        installed release candidate.
-  - [x] Write the source-verified `sounds-and-alerts.md` draft.
-  - [ ] Verify Windows notifications, tray and taskbar attention, global and
-        per-tab suppression, event-sound assignment, and persistence against
-        an installed release candidate.
-  - [x] Write [Input History and Conversation Logs](docs/user/history-and-logs.md).
-  - [ ] Verify saved history and log paths, persistence and the scope of
-        `/CLEAR HISTORY` and `/CLEAR LOG` in an isolated installed profile.
-- [ ] Write and verify add-on installation, capability, safe-mode,
-      troubleshooting, security, privacy, migration, and glossary guidance.
-  - [x] Write the source-verified `addons.md` draft.
-  - [x] Record simple C#, Python and Tcl loading in the
-        [release gate](#10-release-gate).
-  - [ ] Verify simple C#, Python, and Tcl installation, startup reporting,
-        manual loading, manifest opt-in, blacklist handling, and
-        `--no-plugins` recovery against an installed release candidate.
-  - [x] Write the source-verified `security-and-privacy.md` draft.
-  - [ ] Verify TLS and certificate warnings, Credential Manager and encrypted
-        profile storage, client-certificate removal, local-data paths,
-        diagnostic redaction, and retired updater status against an installed
-        release candidate.
-  - [x] Write the source-verified `troubleshooting.md` draft.
-  - [x] Record [1.0.8 repair testing](#108-release) and installed spell-checking
-        tests in the [release gate](#10-release-gate).
-  - [ ] Walk through safe mode, temporary-profile isolation, repair, connection
-        and proxy diagnosis, spell checking, theme and sound recovery, UI
-        profiling, and bug-report collection on the installed build.
-  - [x] Write the source-verified `migration-from-xchat-and-hexchat.md` draft.
-  - [ ] Verify selective profile migration, network recreation, retained
-        Python compatibility imports, current Tcl and C# contracts, theme and
-        sound transfer, and retired-feature guidance against an installed
-        release candidate.
-  - [x] Write the source-verified `glossary.md` draft.
-  - [ ] Verify glossary terminology against the final manual and installed
-        release candidate, removing implementation terms that ordinary users
-        do not need.
-- [x] Review all 10 user-guide screenshots for visible personal or sensitive
-      details and embedded metadata. Replace four captures with demo data and
-      remove text metadata from the five retained images that contained it.
-- [ ] Review the full user guide against the final installed release candidate.
+- [x] Publish the source-verified [Windows user manual](docs/user/README.md)
+      and maintain the [historical reference map](docs/user/hexchat-reference-map.md)
+      for rewritten, retained and retired topics.
+- [x] Review the manual links, screenshots and
+      [glossary](docs/user/glossary.md) against the 1.1.1 documentation on
+      2026-11-30. Update shipped feature descriptions for auto-correct,
+      DALnet DCC permissions, Sysinfo and the optional Python SDK. The earlier
+      privacy review covered all 10 screenshots and replaced four with demo
+      data. Check the current PNGs for text and EXIF metadata.
+- [x] Record installed and portable Setup, direct IRC and ZNC over TLS,
+      SOCKS5 and reconnect in the [release gate](#10-release-gate).
+      Earlier installed tests covered
+      [Network List selection and activation](docs/gtk4/archive/validation-log.md#gtk4-stage-9-network-list-interaction-acceptance-pass-27)
+      and verified
+      [automatic connections and joins](docs/gtk4/archive/validation-log.md#initial-server-transcript-attachment).
+      The [1.0.9 upgrade](#109-patch) preserved the profile and add-ons.
+- [x] Record installed transcript selection, clipboard copying, menus, links,
+      user-list, tray, emoji and flags in the [release gate](#10-release-gate).
+      The [1.1.0 retest](#110-release-candidate) covered the shortcut fixes,
+      keyboard navigation through the channel switcher and Find, and the
+      Setup SDK checkbox. The [1.1.1 input checks](#107-development-and-release)
+      covered clipboard paste, auto-correct, history recall and draft retention.
+- [x] Compare all 231 Windows `/SET` names and value types against the
+      [settings reference](docs/user/settings-reference.md). The earlier
+      review also covered numeric choices, sensitive values and retired keys.
+- [x] Record installed Preferences page switching, persistent spell settings,
+      [bundled palette preview, Cancel and OK](docs/gtk4/archive/validation-log.md#bundled-fabulor-dark-palette),
+      [GTK4 archive import and System default](docs/gtk4/archive/validation-log.md#gtk4-desktop-theme-archive-import-2026-07-28),
+      and [event-sound assignment and restart persistence](docs/gtk4/archive/validation-log.md#gtk4-installed-sound-preferences-acceptance).
+- [x] Record simple C#, Python and Tcl loading in the
+      [release gate](#10-release-gate), the installed `/EXEC` smoke test,
+      and [optional SDK installation and import](#110-release-candidate).
+      Record [1.0.8 Repair](#108-release), the 1.1.0 maintenance tests and
+      updater-retirement upgrade verification from the release gate.
+
+Remaining installed walkthroughs:
+
+- [ ] Follow [Getting Started](docs/user/getting-started.md) and
+      [Networks and Connections](docs/user/networks-and-connections.md) from a
+      fresh profile. Confirm first connection, SASL sign-in, and the documented
+      Network List steps for saving auto-connect and autojoin options.
+- [ ] Finish the installed [Main Window](docs/user/main-window.md) walkthrough,
+      including keyboard access to Preferences, Network List, menus and add-on
+      windows. Retest Narrator read-back after the investigation tracked in
+      [1.0.7 follow-up](#107-development-and-release).
+- [ ] Verify the remaining [command examples](docs/user/commands.md) and their
+      required server, channel or private-message contexts on the installed build.
+- [ ] Verify the full [Preferences](docs/user/preferences.md) page inventory,
+      general Save and Cancel behaviour, and which changes require a restart.
+- [ ] Verify profile `.hct` selection, remaining desktop-theme light and dark
+      variants, rollback and recovery. See [Themes and Colours](docs/user/themes-and-colours.md).
+- [ ] Verify Windows notifications, taskbar and tray attention, and global and
+      per-tab suppression. See [Sounds and Alerts](docs/user/sounds-and-alerts.md).
+- [ ] Verify saved history and log paths, persistence, and the scope of
+      `/CLEAR HISTORY` and `/CLEAR LOG` in an isolated installed profile.
+      See [Input History and Conversation Logs](docs/user/history-and-logs.md).
+- [ ] Follow [Add-ons](docs/user/addons.md) through installation and startup
+      reporting for each simple language, manual loading, manifest opt-in,
+      blacklist handling and recovery with `--no-plugins`.
+- [ ] Verify [Security and Privacy](docs/user/security-and-privacy.md) steps for
+      TLS warnings, Credential Manager, encrypted profile storage, removal of
+      a client certificate and local-data paths.
+- [ ] Complete the installed [Troubleshooting](docs/user/troubleshooting.md)
+      walkthrough for connection and proxy diagnosis, theme and sound
+      recovery, UI profiling and collection of a redacted bug report.
+- [ ] Verify [selective migration](docs/user/migration-from-xchat-and-hexchat.md)
+      from an older client profile, including network recreation, compatible
+      Python imports, current Tcl and C# requirements, theme and sound transfer,
+      and the guidance for retired features.
 
 ## Distribution And Future Signing
 
@@ -833,6 +957,10 @@ maintenance and must be tracked as contained follow-up fixes.
 
 ## Installer And Runtime
 
+For each release, upgrade from the previous published version and check that
+Installed apps lists exactly one Fabulor Setup entry for the new version.
+Record the result in that release's checklist.
+
 - [x] Verify Python cache ownership and uninstall behaviour against 1.0.7,
       then address any confirmed Fabulor-generated leftovers while preserving
       user-authored files and profile data. RC11 left
@@ -927,6 +1055,15 @@ programme.
 
 ## Optional Product Follow-Up
 
+- [x] Restore double-click word selection in the chat transcript. In
+      installed 1.1.1, the maintainer confirmed that dragging selects and
+      copies text and that double-clicking a word leaves it unselected.
+      The transcript click handler now restores word and line selection,
+      and the drag controller waits for movement before claiming a text
+      drag. The Windows build and all 12 native widget cases passed, including
+      double-click, triple-click and ordinary drag selection. On 2026-12-01,
+      the maintainer confirmed that the double-click test passed in the client.
+
 - [x] Correct IRCv3 capability handling for valued, dynamically announced,
       disabled, and SASL capabilities; add focused protocol tests.
 - [x] Implement bounded IRCv3 `batch` tracking and `labeled-response` support.
@@ -949,11 +1086,9 @@ programme.
 - [x] Define the optional post-1.0 Activity List, unread-counter, per-context
       policy, automatic-policy, and noisy-nick design in
       [`docs/product/activity-list-design.md`](docs/product/activity-list-design.md).
-- [ ] Design and implement post-1.0 inline image previews for direct image
-      URLs. Keep loading asynchronous and acceptance-gated; default to
-      click-to-load, preserve transcript selection and scroll position, and
-      enforce strict download, decode, redirect, cache, concurrency, and
-      private-network access limits before automatic previews are offered.
+- [ ] Implement [inline image previews](docs/product/inline-image-previews-plan.md)
+      in a future release. The plan covers click-to-load behaviour, transcript
+      layout, network and decoding limits, and Windows acceptance.
 - [x] Implement the fixed nickname and channel-name limits in the
       [1.0.8 release](#108-release).
 - [x] Reassess optional GTK4 locales, icons, schemas, and helper tools after the
@@ -961,7 +1096,11 @@ programme.
       translations, Adwaita, schemas, fonts, native dependencies, and spawn
       helpers while removing 271 unused files (16.21%). See
       [`docs/gtk4/runtime-packaging.md`](docs/gtk4/runtime-packaging.md).
-- [ ] Review SOCKS4 separately; its current status remains `Proposed`.
+- [x] Deprecate SOCKS4 in Preferences and document the SOCKS5 migration.
+      Existing SOCKS4 settings and automatic detection continue to work.
+      On 2026-12-01, the maintainer accepted the deprecation label.
+      [Retirement](docs/cleanup/obsolete-function-retirement-plan.md#socks4-proxy-mode)
+      remains unscheduled.
 - [ ] Continue contained installed-UI refinements based on reproducible
       screenshots, logs, and real-world acceptance.
     - [x] Consolidate channel modes into the permanent topic-bar **Modes**

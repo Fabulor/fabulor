@@ -1313,7 +1313,10 @@ public sealed class FabulorBootstrapperApplication : BootstrapperApplication
             return false;
         }
 
-        if (!this.pendingCommandActionRequested && this.isCurrentMsiPackageInstalled)
+        // An installed Burn bundle must plan its own maintenance. Exiting after a
+        // handoff can trigger Burn cleanup and remove the package just repaired.
+        if (this.engine.GetVariableNumeric("WixBundleInstalled") != 0
+            || (!this.pendingCommandActionRequested && this.isCurrentMsiPackageInstalled))
         {
             return false;
         }

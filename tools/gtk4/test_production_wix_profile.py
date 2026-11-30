@@ -377,28 +377,48 @@ class ProductionWixProfileTests(unittest.TestCase):
 
         self.assertIn('Key="Software\\Classes\\irc"', components)
         self.assertIn('Key="Software\\Classes\\ircs"', components)
-        for component_id, handler_property in (
-            ("IrcProtocolFallbackRegistration", "IRC_PROTOCOL_HANDLER"),
-            ("IrcsProtocolFallbackRegistration", "IRCS_PROTOCOL_HANDLER"),
+        for component_id, scheme, prog_id in (
+            ("IrcProtocolFallbackRegistration", "irc", "Fabulor.Url.Irc"),
+            ("IrcsProtocolFallbackRegistration", "ircs", "Fabulor.Url.IrcSecure"),
         ):
+            handler_property = f"{scheme.upper()}_PROTOCOL_HANDLER"
+            owned_property = f"FABULOR_{handler_property}"
+            delegate_property = f"{scheme.upper()}_PROTOCOL_DELEGATE"
             component = components_root.find(
                 f".//w:Component[@Id='{component_id}']", WIX_NS
             )
             self.assertIsNotNone(component)
-            self.assertEqual(component.get("NeverOverwrite"), "yes")
-            self.assertIn(f"NOT {handler_property}", component.get("Condition"))
-            self.assertIn(
-                f'{handler_property} ~>< "fabulor.exe"',
+            self.assertIsNone(component.get("NeverOverwrite"))
+            self.assertEqual(
                 component.get("Condition"),
+                f"NOT FABULOR_PORTABLE AND NOT {delegate_property} AND "
+                f"(NOT {handler_property} OR "
+                f"({owned_property} AND {handler_property} ~= {owned_property}))",
             )
 
-            handler_search = components_root.find(
-                f".//w:Property[@Id='{handler_property}']/w:RegistrySearch",
+            for property_id, class_name, name in (
+                (handler_property, scheme, None),
+                (owned_property, prog_id, None),
+                (delegate_property, scheme, "DelegateExecute"),
+            ):
+                search = components_root.find(
+                    f".//w:Property[@Id='{property_id}']/w:RegistrySearch", WIX_NS
+                )
+                self.assertIsNotNone(search)
+                self.assertEqual(search.get("Root"), "HKLM")
+                self.assertEqual(
+                    search.get("Key"), rf"Software\Classes\{class_name}\shell\open\command"
+                )
+                self.assertEqual(search.get("Name"), name)
+                self.assertEqual(search.get("Type"), "raw")
+                self.assertEqual(search.get("Bitness"), "always64")
+            clear_ownership = components_root.find(
+                f".//w:SetProperty[@Id='{owned_property}']",
                 WIX_NS,
             )
-            self.assertIsNotNone(handler_search)
-            self.assertEqual(handler_search.get("Type"), "raw")
-            self.assertEqual(handler_search.get("Bitness"), "always64")
+            self.assertIsNotNone(clear_ownership)
+            self.assertEqual(clear_ownership.get("Before"), "AppSearch")
+            self.assertEqual(clear_ownership.get("Sequence"), "execute")
         self.assertEqual(
             components.count(
                 'Name="URL Protocol" Type="string" Value="" KeyPath="yes"'
@@ -1145,9 +1165,10 @@ class ProductionWixProfileTests(unittest.TestCase):
         self.assertIn("char *storage_path;", header)
         self.assertIn("history_restore (&sess->history, sess);", application)
         self.assertIn("for (list = sess_list; list; list = list->next)", history)
-        self.assertIn("history_erase (&sess->history);", outbound)
-        self.assertIn('g_ascii_strcasecmp (reason, "LOG")', outbound)
+        self.assertIn("history_erase (&sess->history)", outbound)
+        self.assertIn('g_ascii_strcasecmp (argument, "LOG")', outbound)
         self.assertIn("log_clear (sess)", outbound)
+        self.assertIn("fe_print_text (sess, message, 0, 0, 0);", outbound)
         self.assertIn(
             "CLEAR [ALL|HISTORY|LOG|[-]<amount>]",
             outbound,
@@ -1300,18 +1321,10 @@ class ProductionWixProfileTests(unittest.TestCase):
             "                    prefs.hex_gui_pane_right_size_min)",
             main_source,
         )
-        self.assertIn("fabulor_emoji_picker_viewport_size", main_source)
-        self.assertIn("gtk_drop_down_new", main_source)
-        self.assertIn("mg_emoji_category_changed_cb", main_source)
-        self.assertIn("mg_emoji_popover_close_cb", main_source)
-        self.assertIn('"window-close-symbolic"', main_source)
-        self.assertIn("gtk_flow_box_append", main_source)
-        self.assertIn(
-            "GTK_POLICY_NEVER,\n"
-            "                                        GTK_POLICY_AUTOMATIC",
-            main_source,
-        )
-        self.assertNotIn("mg_emoji_grid_scroller_new", main_source)
+        self.assertIn("fabulor_emoji_picker_native_popup (entry);", main_source)
+        self.assertIn("fabulor_emoji_picker_bind_entry (GTK_ENTRY (entry));", main_source)
+        self.assertNotIn("mg_emoji_flag_codes", main_source)
+        self.assertNotIn("mg_emoji_lazy_page_new", main_source)
         self.assertNotIn("gtk_stack_switcher_new", main_source)
         trailing_helper = re.search(
             r"fabulor_gtk_horizontal_box_append_trailing\s*"

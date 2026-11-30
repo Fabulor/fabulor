@@ -64,7 +64,6 @@ probe = executable(
   'fabulor-gtk4-probe',
   'probe.c',
   '../../src/fe-gtk/file-chooser-path.c',
-  '../../src/fe-gtk/emoji-picker.c',
   '../../src/common/gtk4-theme-discovery.c',
   '../../src/common/gtk4-theme-preferences.c',
   '../../src/common/theme-archive-reader.c',

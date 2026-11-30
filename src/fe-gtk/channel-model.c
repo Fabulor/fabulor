@@ -272,6 +272,7 @@ fabulor_channel_model_select_identity (FabulorChannelModel *model,
 	gpointer identity)
 {
 	GtkTreeListModel *tree;
+	FabulorChannelRecord *target;
 	guint count;
 	guint i;
 
@@ -284,7 +285,8 @@ fabulor_channel_model_select_identity (FabulorChannelModel *model,
 			GTK_INVALID_LIST_POSITION);
 		return TRUE;
 	}
-	if (!channel_record_lookup (model, identity))
+	target = channel_record_lookup (model, identity);
+	if (!target)
 		return FALSE;
 	tree = fabulor_gtk4_tree_model_stack_get_tree (model->models);
 	count = g_list_model_get_n_items (G_LIST_MODEL (tree));
@@ -294,14 +296,14 @@ fabulor_channel_model_select_identity (FabulorChannelModel *model,
 		FabulorChannelRecord *record = tree_row ?
 			gtk_tree_list_row_get_item (tree_row) : NULL;
 
-		if (record && record->identity == identity)
+		if (record == target)
 		{
 			gtk_single_selection_set_selected (
 				fabulor_gtk4_tree_model_stack_get_selection (model->models), i);
 			g_object_unref (tree_row);
 			return TRUE;
 		}
-		if (record && record->parent == NULL && record->children->len > 0)
+		if (record && record == target->parent)
 			gtk_tree_list_row_set_expanded (tree_row, TRUE);
 		g_clear_object (&tree_row);
 		count = g_list_model_get_n_items (G_LIST_MODEL (tree));

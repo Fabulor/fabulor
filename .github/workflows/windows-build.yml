@@ -362,13 +362,20 @@ jobs:
           name: Fabulor legal bundle ${{ matrix.arch }}
           path: build\release-legal
 
-      - name: Verify Setup quiet and passive installs
+      - name: Verify Setup install modes, Repair and upgrade
         id: setup_install_modes
         shell: pwsh
         run: |
+          $baseline = Join-Path $env:RUNNER_TEMP 'FabulorSetup-v1.1.1.exe'
+          Invoke-WebRequest -Uri 'https://github.com/Fabulor/fabulor/releases/download/v1.1.1/FabulorSetup-v1.1.1.exe' -OutFile $baseline
+          if ((Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash -cne '1D6F78FA1DC0D1602D35A5C81C06CF925FB0239CE2CFDF5B01DFF42E1C0948A8') {
+            throw 'The previous Setup does not match the published 1.1.1 installer.'
+          }
           ./tools/release/test_setup_install_modes.ps1 `
             -Bootstrapper "installer/bin/${{ matrix.platform }}/Release/FabulorSetup.exe" `
-            -VersionProps installer/Directory.Build.props
+            -VersionProps installer/Directory.Build.props `
+            -PreviousBootstrapper $baseline `
+            -PreviousVersion '1.1.1'
 
       - name: Upload logs for failed Setup install-mode tests
         if: failure() && steps.setup_install_modes.outcome == 'failure'

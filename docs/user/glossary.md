@@ -1,12 +1,15 @@
 # Glossary
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 This glossary explains IRC and Fabulor terms used throughout the user manual.
 Network-specific services, channel rules, and account terminology may differ.
 
 ## A
+
+### Activity List
+
+A main-window view of tabs with unread activity. It shows unread counts,
+highlights and other activity according to the active filter and rules. See
+[Activity List](main-window.md#activity-list).
 
 ### Add-On
 
@@ -53,10 +56,8 @@ The word has two distinct uses in Fabulor:
 
 - an IRC capability is a feature negotiated with a server during connection;
   and
-- a manifest-plugin capability is permission to use a specific host operation
-  or event boundary.
-
-The surrounding page should make the intended meaning clear.
+- a manifest-plugin capability controls which Fabulor actions and events an
+  add-on can access.
 
 ### Channel
 
@@ -109,9 +110,8 @@ firewalls, proxies, and the other user's client.
 
 ### Desktop Theme
 
-A GTK4 theme controlling toolkit widgets such as menus, buttons, lists,
-fields, and windows. It is separate from the IRC transcript colour theme. See
-[Themes and colours](themes-and-colours.md).
+A desktop theme controls the appearance of menus, buttons, lists, fields and
+windows. See [Themes and colours](themes-and-colours.md).
 
 ## E
 
@@ -189,9 +189,9 @@ history. See [Input history and conversation logs](history-and-logs.md).
 
 ### Manifest Plugin
 
-An advanced add-on described by `plugin.json`. Manifest plugins are disabled
-by default, require explicit user opt-in, declare capabilities, and run within
-Fabulor's language-specific host boundaries.
+An advanced add-on with a `plugin.json` file that declares its requirements
+and capabilities. Fabulor loads manifest plugins when you enable them in
+Preferences. See [Add-ons](addons.md#advanced-manifest-plugins).
 
 ### Marker Line
 
@@ -304,9 +304,8 @@ connection.
 
 ### Simple Add-On
 
-A trusted C#, Python, or Tcl component placed beneath
-`%APPDATA%\Fabulor\addons`. Simple add-ons are convenient for reviewed personal
-scripts but do not use the manifest capability model.
+A trusted C#, Python or Tcl component placed beneath the profile's `addons`
+directory. See [simple add-on installation](addons.md#install-a-simple-add-on).
 
 ### SOCKS5
 

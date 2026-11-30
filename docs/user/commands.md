@@ -1,8 +1,5 @@
 # Commands
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Commands provide keyboard access to IRC operations, Fabulor settings, and
 commands supplied by user definitions or add-ons. Enter a command in the input
 box of the network, channel, or private conversation where it should run.
@@ -82,6 +79,9 @@ connected, an unknown command produces an error instead.
 | `/SAY <text>` | Send text to the current channel or private conversation |
 | `/TOPIC [topic]` | Show or change the current channel topic |
 | `/URL <address>` | Open an address using the appropriate Windows handler |
+
+`/CLEAR` shows its result in the current transcript. The message is temporary
+and does not appear in conversation logs or saved scrollback.
 
 `/CLEAR HISTORY` and `/CLEAR LOG` are scoped operations. They do not erase
 other networks or channels. See

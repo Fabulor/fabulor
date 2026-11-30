@@ -88,7 +88,7 @@ requirements rather than startup success alone.
 | GLib schemas | Retain | Required by GTK settings and live chooser behavior; the compiled schema payload is only 15,960 bytes. |
 | Adwaita icon theme | Retain | GTK controls and Fabulor source use named icons resolved through the icon theme. |
 | `hicolor` icon subtree | Remove | Its staged files were GtkSourceView completion icons, while GtkSourceView is not in the production runtime. |
-| GTK emoji resources and `gtk4builder.rng` | Remove | Fabulor owns its emoji picker and disables the GTK entry emoji control; the RNG file is development-time validation data. |
+| External GTK emoji data and `gtk4builder.rng` | Remove | The GTK chooser uses the catalogue embedded in the runtime. The RNG file is development-time validation data. |
 | Runtime translations | Narrow | Retain only languages shipped by Fabulor, mapping `ja_JP` to GTK's `ja` directory and `no` to `nb`. |
 | Licences, XML data, and SVG pixbuf loader | Retain | Required legal data, runtime data, and supported image loading. |
 | Typelibs and unrelated modules | Keep absent | No production feature or owned native root requires them. |
