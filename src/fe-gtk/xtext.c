@@ -1074,8 +1074,9 @@ gtk_xtext_init (GtkXText * xtext)
 		GTK_WIDGET (xtext), GTK_PHASE_BUBBLE, gtk_xtext_button_press, NULL);
 	fabulor_gtk_gesture_click_on_released (click_controller,
 		gtk_xtext_button_release, NULL);
-	fabulor_gtk_widget_on_drag (GTK_WIDGET (xtext), gtk_xtext_drag_begin,
+	xtext->drag_controller = fabulor_gtk_widget_on_drag (GTK_WIDGET (xtext), gtk_xtext_drag_begin,
 		gtk_xtext_drag_update, gtk_xtext_drag_end, NULL);
+	gtk_gesture_group (GTK_GESTURE (click_controller), GTK_GESTURE (xtext->drag_controller));
 	fabulor_gtk_widget_on_scroll (GTK_WIDGET (xtext), gtk_xtext_scroll, NULL);
 	fabulor_gtk_widget_on_focus_enter (GTK_WIDGET (xtext),
 		gtk_xtext_focus_changed, NULL);
@@ -3040,6 +3041,9 @@ gtk_xtext_button_press (GtkWidget *widget, guint button, guint n_press,
 	GtkXText *xtext = GTK_XTEXT (widget);
 	FabulorXTextClick click = { button, n_press, event_x, event_y, state };
 	FabulorXTextHit hit;
+	FabulorXTextSelectionPress selection_press;
+	textentry *ent;
+	int offset, len;
 	int x = (int) event_x;
 	int y = (int) event_y;
 
@@ -3062,6 +3066,8 @@ gtk_xtext_button_press (GtkWidget *widget, guint button, guint n_press,
 	if (button != 1)
 		return FALSE;
 
+	xtext->word_select = FALSE;
+	xtext->line_select = FALSE;
 	xtext->select_start_x = x;
 	xtext->select_start_y = y;
 	xtext->select_start_adj = xtext_adj_get_value (xtext->adj);
@@ -3069,6 +3075,37 @@ gtk_xtext_button_press (GtkWidget *widget, guint button, guint n_press,
 	{
 		gtk_xtext_unselect (xtext);
 		xtext->mark_stamp = FALSE;
+	}
+
+	if (fabulor_xtext_hit_test_separator (xtext->separator,
+		xtext->buffer->indent, xtext->space_width, x))
+		return FALSE;
+
+	selection_press = fabulor_xtext_selection_press (button, n_press);
+	if (selection_press == FABULOR_XTEXT_SELECTION_PRESS_WORD)
+	{
+		if (!gtk_xtext_get_word_select_range (xtext, x, y, &ent, &offset, &len) &&
+			!gtk_xtext_get_word (xtext, x, y, &ent, &offset, &len, NULL))
+			return FALSE;
+		xtext->word_select = len > 0;
+	}
+	else if (selection_press == FABULOR_XTEXT_SELECTION_PRESS_LINE)
+	{
+		if (!gtk_xtext_get_word (xtext, x, y, &ent, NULL, NULL, NULL))
+			return FALSE;
+		offset = 0;
+		len = ent->str_len;
+		xtext->line_select = len > 0;
+	}
+	else
+		return FALSE;
+
+	if (len > 0)
+	{
+		gtk_xtext_check_mark_stamp (xtext, state);
+		ent->mark_start = offset;
+		ent->mark_end = offset + len;
+		gtk_xtext_selection_render (xtext, ent, ent);
 	}
 
 	return FALSE;
@@ -3079,8 +3116,6 @@ gtk_xtext_drag_begin (GtkWidget *widget, gdouble event_x, gdouble event_y,
 	GdkModifierType state, gpointer user_data)
 {
 	GtkXText *xtext = GTK_XTEXT (widget);
-	textentry *anchor_ent;
-	int anchor_offset;
 	int x = (int) event_x;
 	int y = (int) event_y;
 
@@ -3089,8 +3124,8 @@ gtk_xtext_drag_begin (GtkWidget *widget, gdouble event_x, gdouble event_y,
 	xtext->pointer_y = event_y;
 	xtext->pointer_state = state;
 	xtext->pointer_valid = TRUE;
-	xtext->word_select = FALSE;
-	xtext->line_select = FALSE;
+	xtext->select_start_x = x;
+	xtext->select_start_y = y;
 
 	if (fabulor_xtext_hit_test_separator (xtext->separator,
 		xtext->buffer->indent, xtext->space_width, x))
@@ -3101,28 +3136,8 @@ gtk_xtext_drag_begin (GtkWidget *widget, gdouble event_x, gdouble event_y,
 		return TRUE;
 	}
 
-	anchor_ent = gtk_xtext_find_char (xtext, x, y, &anchor_offset, NULL);
-	if (!anchor_ent)
-		return FALSE;
-
-	xtext->selection_drag_active = TRUE;
-	xtext->button_down = TRUE;
-	xtext->select_start_x = x;
-	xtext->select_start_y = y;
-	xtext->select_end_x = x;
-	xtext->select_end_y = y;
-	xtext->select_start_adj = xtext_adj_get_value (xtext->adj);
-	xtext->selection_anchor_ent = anchor_ent;
-	xtext->selection_focus_ent = anchor_ent;
-	xtext->selection_anchor_offset = anchor_offset;
-	xtext->selection_focus_offset = anchor_offset;
-	if (xtext->buffer->last_ent_start)
-	{
-		gtk_xtext_unselect (xtext);
-		xtext->mark_stamp = FALSE;
-	}
-
-	return TRUE;
+	/* Let the click controller see the press before claiming a text drag. */
+	return FALSE;
 }
 
 static void
@@ -3132,8 +3147,39 @@ gtk_xtext_drag_update (GtkWidget *widget, gdouble x, gdouble y,
 	GtkXText *xtext = GTK_XTEXT (widget);
 
 	(void) user_data;
-	xtext->word_select = FALSE;
-	xtext->line_select = FALSE;
+	if (!xtext->selection_drag_active && !xtext->moving_separator)
+	{
+		textentry *anchor_ent;
+		int anchor_offset;
+
+		if ((int) x == xtext->select_start_x && (int) y == xtext->select_start_y)
+			return;
+		/* Keep a multi-click selection through small pointer movements. */
+		if ((xtext->word_select || xtext->line_select) &&
+			!gtk_drag_check_threshold (widget, xtext->select_start_x,
+				xtext->select_start_y, (int) x, (int) y))
+			return;
+		anchor_ent = gtk_xtext_find_char (xtext, xtext->select_start_x,
+			xtext->select_start_y, &anchor_offset, NULL);
+		if (!anchor_ent)
+			return;
+
+		if (xtext->buffer->last_ent_start)
+		{
+			gtk_xtext_unselect (xtext);
+			xtext->mark_stamp = FALSE;
+		}
+		xtext->word_select = FALSE;
+		xtext->line_select = FALSE;
+		xtext->selection_drag_active = TRUE;
+		xtext->button_down = TRUE;
+		xtext->select_start_adj = xtext_adj_get_value (xtext->adj);
+		xtext->selection_anchor_ent = anchor_ent;
+		xtext->selection_focus_ent = anchor_ent;
+		xtext->selection_anchor_offset = anchor_offset;
+		xtext->selection_focus_offset = anchor_offset;
+		gtk_gesture_set_state (GTK_GESTURE (xtext->drag_controller), GTK_EVENT_SEQUENCE_CLAIMED);
+	}
 	gtk_xtext_motion (widget, x, y, state | GDK_BUTTON1_MASK);
 }
 
@@ -3154,8 +3200,8 @@ gtk_xtext_drag_end (GtkWidget *widget, gdouble x, gdouble y,
 	GtkXText *xtext = GTK_XTEXT (widget);
 
 	(void) user_data;
-	xtext->word_select = FALSE;
-	xtext->line_select = FALSE;
+	if (!xtext->selection_drag_active && !xtext->moving_separator)
+		return;
 	gtk_xtext_motion (widget, x, y, state | GDK_BUTTON1_MASK);
 	xtext->selection_drag_active = FALSE;
 	(void) gtk_xtext_button_release (widget, 1, x, y, state, NULL);
@@ -5241,7 +5287,7 @@ gtk_xtext_clear (xtext_buffer *buf, int lines)
 		{
 			/* delete lines from bottom */
 			lines *= -1;
-			while (lines)
+			while (lines && buf->text_last)
 			{
 				if (buf->text_last == buf->marker_pos)
 					marker_reset = TRUE;
@@ -5252,7 +5298,7 @@ gtk_xtext_clear (xtext_buffer *buf, int lines)
 		else
 		{
 			/* delete lines from top */
-			while (lines)
+			while (lines && buf->text_first)
 			{
 				if (buf->text_first == buf->marker_pos)
 					marker_reset = TRUE;

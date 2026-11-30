@@ -644,7 +644,7 @@ static const setting logging_settings[] =
 static const char *const proxytypes[] =
 {
         N_("(Disabled)"),
-        N_("SOCKS4"),
+        N_("SOCKS4 (deprecated)"),
         N_("SOCKS5"),
         N_("HTTP"),
         N_("Auto"),

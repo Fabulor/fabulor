@@ -1,8 +1,5 @@
 # Add-ons
 
-Status: source-verified draft; installed release-candidate verification is
-still required.
-
 Fabulor supports add-ons written in C#, Python, and Tcl. Add-ons can add
 commands, respond to events, display information, or automate repetitive
 tasks. They run on your computer as part of Fabulor, so install only code whose
@@ -99,6 +96,10 @@ reported without preventing unrelated add-ons from loading.
 Python add-ons should normally import `fabulor`. The intentional `xchat` and
 `hexchat` compatibility imports remain available for suitable older scripts.
 The former `zoitechat` module is retired.
+
+If a Python add-on requires the OpenAI SDK, select **OpenAI SDK for Python
+add-ons** under the Python runtime in Setup. For a portable copy, use the
+[matching SDK archive](getting-started.md#add-the-openai-sdk-to-the-portable-archive).
 
 Tcl add-ons use the `fabulor::*` namespace. The former product namespace is
 retired. Each simple Tcl add-on receives its own interpreter and can register
@@ -253,10 +254,8 @@ managed through the installer rather than deleted from `Program Files`.
 
 ### Sysinfo Hardware Queries
 
-The local v1.0.7 candidate adds Windows queries for `SOUND`, `ETHERNET` and
-`CHIPSET`, and accepts `RAM` as an alias for the existing `MEMORY` command.
-The maintainer accepted the installed candidate on 2026-10-29. Use `-e` to
-display results locally, for example:
+Sysinfo supports Windows queries for `SOUND`, `ETHERNET` and `CHIPSET`.
+`RAM` is an alias for `MEMORY`. Use `-e` to display results locally.
 
 ```text
 /SYSINFO -e SOUND

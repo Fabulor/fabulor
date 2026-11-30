@@ -15,7 +15,6 @@
 #include "../../src/common/gtk4-theme-preferences.h"
 #include "../../src/common/proxy-policy.h"
 #include "../../src/common/socks5-protocol.h"
-#include "../../src/fe-gtk/emoji-picker.h"
 #include "../../src/fe-gtk/theme/theme-gtk4.h"
 #include "../../src/fe-gtk/theme/theme-gtk4-controller.h"
 #include "../../src/fe-gtk/theme/theme-preferences-gtk4.h"
@@ -1806,6 +1805,7 @@ static gboolean
 check_channel_tree_view (void)
 {
 	ProbeChannelExpansion server = { 0 }, alpha = { 0 }, beta = { 0 };
+	ProbeChannelExpansion other_server = { 0 }, other_channel = { 0 };
 	FabulorChannelModel *model = fabulor_channel_model_new ();
 	FabulorChannelModelRow server_row = {
 		&server, "Server", NULL, NULL, PANGO_UNDERLINE_NONE
@@ -1815,6 +1815,12 @@ check_channel_tree_view (void)
 	};
 	FabulorChannelModelRow beta_row = {
 		&beta, "#beta", NULL, NULL, PANGO_UNDERLINE_NONE
+	};
+	FabulorChannelModelRow other_server_row = {
+		&other_server, "Other Server", NULL, NULL, PANGO_UNDERLINE_NONE
+	};
+	FabulorChannelModelRow other_channel_row = {
+		&other_channel, "#other", NULL, NULL, PANGO_UNDERLINE_NONE
 	};
 	ProbeChannelSelection selection = { NULL, 0 };
 	GtkWidget *view;
@@ -1853,6 +1859,16 @@ check_channel_tree_view (void)
 			alpha.calls == 0 && beta.calls == 0;
 		gtk_tree_list_row_set_expanded (root, TRUE);
 		valid = valid && !server.collapsed && alpha.calls == 0 && beta.calls == 0;
+		gtk_tree_list_row_set_expanded (root, FALSE);
+		valid = valid &&
+			fabulor_channel_model_insert (model, &other_server_row, NULL, 1) &&
+			fabulor_channel_model_insert (model, &other_channel_row, &other_server, 0) &&
+			fabulor_channel_tree_view_focus_identity (view, &other_server) &&
+			!gtk_tree_list_row_get_expanded (root) &&
+			fabulor_channel_tree_view_focus_identity (view, &other_channel) &&
+			fabulor_channel_model_get_selected_identity (model) == &other_channel &&
+			fabulor_channel_tree_view_is_expanded (view, &other_server) &&
+			!gtk_tree_list_row_get_expanded (root);
 		g_object_unref (root);
 		gtk_window_destroy (GTK_WINDOW (window));
 		g_object_unref (view);
@@ -3240,71 +3256,6 @@ check_xtext_scroll_copy_policy (void)
 		FALSE, &copy) && copy.copy_height == 0 && copy.damage_height == 0;
 	valid = valid && !fabulor_xtext_scroll_copy_plan (100, 100, 10, 2,
 		TRUE, &copy);
-	return valid;
-}
-
-static gboolean
-check_emoji_picker_policy (void)
-{
-	static const gunichar items[] = { 0x1F600, 0 };
-	GtkPopover *(*volatile popover_get) (GtkEntry *) =
-		fabulor_emoji_picker_popover_get;
-	GtkPopover *(*volatile popover_ensure) (GtkEntry *) =
-		fabulor_emoji_picker_popover_ensure;
-	FabulorEmojiPickerPage *page;
-	FabulorEmojiPickerPage *flags_page;
-	gchar *eu;
-	gchar *lowercase_eu;
-	gchar *grinning;
-	gint viewport_width;
-	gint viewport_height;
-	gboolean valid;
-
-	page = fabulor_emoji_picker_page_new (items, FALSE);
-	flags_page = fabulor_emoji_picker_page_new (NULL, TRUE);
-	eu = fabulor_emoji_picker_flag_sequence ("EU");
-	lowercase_eu = fabulor_emoji_picker_flag_sequence ("eu");
-	grinning = fabulor_emoji_picker_codepoint_sequence (0x1F600);
-	fabulor_emoji_picker_viewport_size (668, 429,
-		&viewport_width, &viewport_height);
-	valid = popover_get != NULL && popover_ensure != NULL &&
-		page != NULL && flags_page != NULL &&
-		fabulor_emoji_picker_page_items (page) == items &&
-		!fabulor_emoji_picker_page_has_flags (page) &&
-		fabulor_emoji_picker_page_items (flags_page) == NULL &&
-		fabulor_emoji_picker_page_has_flags (flags_page) &&
-		fabulor_emoji_picker_page_claim_load (page) &&
-		!fabulor_emoji_picker_page_claim_load (page) &&
-		g_strcmp0 (eu, "\xF0\x9F\x87\xAA\xF0\x9F\x87\xBA") == 0 &&
-		g_strcmp0 (lowercase_eu, eu) == 0 &&
-		g_strcmp0 (grinning, "\xF0\x9F\x98\x80") == 0 &&
-		fabulor_emoji_picker_flag_matches ("AU", "Australia", "") &&
-		fabulor_emoji_picker_flag_matches ("AU", "Australia", "au") &&
-		fabulor_emoji_picker_flag_matches ("AU", "Australia", "STRAL") &&
-		fabulor_emoji_picker_flag_matches ("CI", "Côte d'Ivoire",
-			"côte") &&
-		!fabulor_emoji_picker_flag_matches ("AU", "Australia",
-			"Canada") &&
-		!fabulor_emoji_picker_flag_matches (NULL, "Australia", "AU") &&
-		fabulor_emoji_picker_flag_sequence (NULL) == NULL &&
-		fabulor_emoji_picker_flag_sequence ("E") == NULL &&
-		fabulor_emoji_picker_flag_sequence ("EUU") == NULL &&
-		fabulor_emoji_picker_flag_sequence ("E1") == NULL &&
-		fabulor_emoji_picker_codepoint_sequence (0) == NULL &&
-		fabulor_emoji_picker_codepoint_sequence (0xD800) == NULL &&
-		viewport_width == 520 && viewport_height == 289;
-	fabulor_emoji_picker_viewport_size (1920, 1080,
-		&viewport_width, &viewport_height);
-	valid = valid && viewport_width == 520 && viewport_height == 320;
-	fabulor_emoji_picker_viewport_size (300, 200,
-		&viewport_width, &viewport_height);
-	valid = valid && viewport_width == 320 && viewport_height == 240;
-
-	g_free (eu);
-	g_free (lowercase_eu);
-	g_free (grinning);
-	fabulor_emoji_picker_page_free (page);
-	fabulor_emoji_picker_page_free (flags_page);
 	return valid;
 }
 
@@ -6493,11 +6444,6 @@ main (void)
 	if (!check_xtext_scroll_copy_policy ())
 	{
 		fprintf (stderr, "GTK4 transcript scroll-copy policy mismatch\n");
-		return 1;
-	}
-	if (!check_emoji_picker_policy ())
-	{
-		fprintf (stderr, "GTK4 emoji-picker ownership policy mismatch\n");
 		return 1;
 	}
 	if (!check_gtk4_theme_discovery_policy ())

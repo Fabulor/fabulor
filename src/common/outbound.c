@@ -648,38 +648,55 @@ cmd_charset (struct session *sess, char *tbuf, char *word[], char *word_eol[])
 static int
 cmd_clear (struct session *sess, char *tbuf, char *word[], char *word_eol[])
 {
-	GSList *list = sess_list;
-	char *reason = word_eol[2];
+	const char *argument = word[2];
+	char *message;
 
-	if (g_ascii_strcasecmp (reason, "HISTORY") == 0)
-	{
-		history_erase (&sess->history);
-		return TRUE;
-	}
-
-	if (g_ascii_strcasecmp (reason, "LOG") == 0)
-	{
-		if (!log_clear (sess))
-			PrintText (sess, _("* Could not clear the current log file.\n"));
-		return TRUE;
-	}
-
-	if (g_ascii_strncasecmp (reason, "all", 3) == 0)
-	{
-		while (list)
-		{
-			sess = list->data;
-			if (!(sess->tab_state & TAB_STATE_NEW_HILIGHT))
-				fe_text_clear (list->data, 0);
-			list = list->next;
-		}
-		return TRUE;
-	}
-
-	if (reason[0] != '-' && !isdigit (reason[0]) && reason[0] != 0)
+	if (*word[3])
 		return FALSE;
+	if (g_ascii_strcasecmp (argument, "HISTORY") == 0)
+	{
+		message = history_erase (&sess->history)
+			? _("* Input history cleared.\n")
+			: _("* Input history cleared for this session. Could not remove the saved file.\n");
+	}
+	else if (g_ascii_strcasecmp (argument, "LOG") == 0)
+	{
+		message = log_clear (sess)
+			? _("* Conversation log cleared.\n")
+			: _("* Could not clear the current log file.\n");
+	}
+	else if (g_ascii_strcasecmp (argument, "ALL") == 0)
+	{
+		GSList *list;
 
-	fe_text_clear (sess, atoi (reason));
+		for (list = sess_list; list; list = list->next)
+		{
+			session *target = list->data;
+			if (!(target->tab_state & TAB_STATE_NEW_HILIGHT))
+				fe_text_clear (target, 0);
+		}
+		message = _("* Transcripts without unread highlights cleared.\n");
+	}
+	else
+	{
+		gint64 lines = 0;
+
+		if (*argument)
+		{
+			char *end;
+
+			if (*argument != '-' && !g_ascii_isdigit (*argument))
+				return FALSE;
+			lines = g_ascii_strtoll (argument, &end, 10);
+			if (end == argument || *end || lines < -G_MAXINT || lines > G_MAXINT)
+				return FALSE;
+		}
+		fe_text_clear (sess, (int) lines);
+		message = lines ? _("* Transcript trimmed.\n") : _("* Transcript cleared.\n");
+	}
+
+	/* Show confirmation without writing it into the log or saved scrollback. */
+	fe_print_text (sess, message, 0, 0, 0);
 	return TRUE;
 }
 

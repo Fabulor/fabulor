@@ -9,7 +9,7 @@ contain the text displayed in a server, channel, or private-message tab.
 Saved input history is scoped to the current network and tab. Commands entered
 on one network or channel do not appear when browsing the history of another.
 
-On Windows, history is stored under:
+In installed mode, history is stored under:
 
 ```text
 %APPDATA%\Fabulor\history\<network>\<channel>.log
@@ -17,7 +17,8 @@ On Windows, history is stored under:
 
 The network's server tab uses `server.log`. Characters that cannot be used in a
 Windows filename are replaced with underscores, matching conversation-log
-filename handling.
+filename handling. Portable mode keeps history under `Config\history` beside
+`fabulor.exe`.
 
 History files are written when their tab closes or when Fabulor closes
 normally. A file is created only after that context has new history to save.
@@ -51,8 +52,9 @@ When conversation logging is enabled, relative log masks are written beneath:
 %APPDATA%\Fabulor\logs
 ```
 
-The log path and filename follow the configured `irc_logmask`. Logging can be
-configured under **Settings > Preferences > Chatting > Logging**.
+The log path and filename follow the configured `irc_logmask`. In portable
+mode, relative log masks use `Config\logs` beside `fabulor.exe`. Configure
+logging under **Settings > Preferences > Chatting > Logging**.
 
 Use this command to clear the current server, channel, or private-message log:
 

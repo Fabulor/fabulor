@@ -20,6 +20,8 @@
 #ifndef FABULOR_HISTORY_H
 #define FABULOR_HISTORY_H
 
+#include <glib.h>
+
 struct session;
 
 struct history
@@ -35,7 +37,7 @@ struct history
 };
 
 void history_add (struct history *his, char *text);
-void history_erase (struct history *his);
+gboolean history_erase (struct history *his);
 void history_free (struct history *his);
 void history_restore (struct history *his, struct session *owner);
 void history_save (void);

@@ -18,6 +18,7 @@
 
 #include <glib.h>
 #include <glib/gstdio.h>
+#include <errno.h>
 #include <string.h>
 #include "fabulor.h"
 #include "history.h"
@@ -343,13 +344,14 @@ history_add (struct history *his, char *text)
 		his->dirty = TRUE;
 }
 
-void
+gboolean
 history_erase (struct history *his)
 {
 	char *path;
+	gboolean removed = TRUE;
 
 	if (!his)
-		return;
+		return FALSE;
 
 	history_sync_context (his);
 	history_clear_lines (his);
@@ -357,7 +359,8 @@ history_erase (struct history *his)
 		history_resolve_path (his);
 	if (path)
 	{
-		if (g_remove (path) == 0 || !g_file_test (path, G_FILE_TEST_EXISTS))
+		removed = g_remove (path) == 0 || errno == ENOENT;
+		if (removed)
 			his->dirty = FALSE;
 		else
 		{
@@ -367,6 +370,7 @@ history_erase (struct history *his)
 		his->loaded = TRUE;
 		g_free (path);
 	}
+	return removed;
 }
 
 void

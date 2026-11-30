@@ -743,8 +743,7 @@ log_clear (session *sess)
 		return FALSE;
 
 	log_close (sess);
-	removed = g_remove (filename) == 0 ||
-		!g_file_test (filename, G_FILE_TEST_EXISTS);
+	removed = g_remove (filename) == 0 || errno == ENOENT;
 	g_free (filename);
 
 	log_open_or_close (sess);

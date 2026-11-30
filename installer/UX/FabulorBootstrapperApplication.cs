@@ -1313,7 +1313,10 @@ public sealed class FabulorBootstrapperApplication : BootstrapperApplication
             return false;
         }
 
-        if (!this.pendingCommandActionRequested && this.isCurrentMsiPackageInstalled)
+        // An installed Burn bundle must plan its own maintenance. Exiting after a
+        // handoff can trigger Burn cleanup and remove the package just repaired.
+        if (this.engine.GetVariableNumeric("WixBundleInstalled") != 0
+            || (!this.pendingCommandActionRequested && this.isCurrentMsiPackageInstalled))
         {
             return false;
         }
@@ -2147,11 +2150,18 @@ public sealed class FabulorBootstrapperApplication : BootstrapperApplication
         var commandPath = $@"{protocolPath}\shell\open\command";
         using var commandKey = Registry.LocalMachine.OpenSubKey(commandPath);
         var registeredCommand = commandKey?.GetValue(null) as string;
-        if (string.IsNullOrWhiteSpace(registeredCommand)
-            || !Regex.IsMatch(
-                registeredCommand,
-                @"^\s*""[^""]*\\fabulor\.exe""\s+--url=""%1""\s*$",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+        if (commandKey?.GetValue("DelegateExecute") != null
+            || string.IsNullOrWhiteSpace(registeredCommand)
+            || string.IsNullOrWhiteSpace(this.detectedInstalledMsiLocation))
+        {
+            return;
+        }
+
+        var match = Regex.Match(registeredCommand,
+            @"^\s*""(?<launcher>[^""]*\\fabulor\.exe)""\s+--url=""%1""\s*$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var installedLauncher = System.IO.Path.Combine(this.detectedInstalledMsiLocation, "fabulor.exe");
+        if (!match.Success || !this.PathsEqual(match.Groups["launcher"].Value, installedLauncher))
         {
             return;
         }

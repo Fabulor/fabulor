@@ -82,6 +82,49 @@
                       Type="raw"
                       Bitness="always64" />
     </Property>
+    <Property Id="FABULOR_IRC_PROTOCOL_HANDLER">
+      <RegistrySearch Id="FabulorIrcProtocolHandlerSearch"
+                      Root="HKLM" Key="Software\Classes\Fabulor.Url.Irc\shell\open\command"
+                      Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="FABULOR_IRCS_PROTOCOL_HANDLER">
+      <RegistrySearch Id="FabulorIrcsProtocolHandlerSearch"
+                      Root="HKLM" Key="Software\Classes\Fabulor.Url.IrcSecure\shell\open\command"
+                      Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="IRC_PROTOCOL_DELEGATE">
+      <RegistrySearch Id="IrcProtocolDelegateSearch"
+                      Root="HKLM" Key="Software\Classes\irc\shell\open\command"
+                      Name="DelegateExecute" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="IRCS_PROTOCOL_DELEGATE">
+      <RegistrySearch Id="IrcsProtocolDelegateSearch"
+                      Root="HKLM" Key="Software\Classes\ircs\shell\open\command"
+                      Name="DelegateExecute" Type="raw" Bitness="always64" />
+    </Property>
+    <!-- Ownership must come from AppSearch, even if Setup was called with MSI properties. -->
+    <SetProperty Id="IRC_PROTOCOL_HANDLER" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <SetProperty Id="IRCS_PROTOCOL_HANDLER" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <SetProperty Id="FABULOR_IRC_PROTOCOL_HANDLER" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <SetProperty Id="FABULOR_IRCS_PROTOCOL_HANDLER" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <SetProperty Id="IRC_PROTOCOL_DELEGATE" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <SetProperty Id="IRCS_PROTOCOL_DELEGATE" Value="[FabulorUnsetSetupProperty]"
+                 Before="AppSearch" Sequence="execute" />
+    <Property Id="FabulorIrcFallbackRoot" Value="Software\Classes\irc" />
+    <Property Id="FabulorIrcsFallbackRoot" Value="Software\Classes\ircs" />
+    <!-- MSI can maintain or remove a previously installed component after ownership changes.
+         Keep its registry operations in the product's own key while another app owns the scheme. -->
+    <SetProperty Id="FabulorIrcFallbackRoot" Value="Software\Fabulor\Installer\SuppressedProtocolFallback\irc"
+                 After="AppSearch" Sequence="execute"
+                 Condition="IRC_PROTOCOL_DELEGATE OR (IRC_PROTOCOL_HANDLER AND (NOT FABULOR_IRC_PROTOCOL_HANDLER OR NOT (IRC_PROTOCOL_HANDLER ~= FABULOR_IRC_PROTOCOL_HANDLER)))" />
+    <SetProperty Id="FabulorIrcsFallbackRoot" Value="Software\Fabulor\Installer\SuppressedProtocolFallback\ircs"
+                 After="AppSearch" Sequence="execute"
+                 Condition="IRCS_PROTOCOL_DELEGATE OR (IRCS_PROTOCOL_HANDLER AND (NOT FABULOR_IRCS_PROTOCOL_HANDLER OR NOT (IRCS_PROTOCOL_HANDLER ~= FABULOR_IRCS_PROTOCOL_HANDLER)))" />
     <ComponentGroup Id="InstalledModeCoreComponents">
       <!-- Bind the Setup registration to the exact MSI product that owns it. -->
       <Component Id="TrackSetupOwner" Guid="CA5CE992-C45A-47E8-87E8-4EC6599CB33E"
@@ -255,33 +298,39 @@
                        Value="1"
                        KeyPath="yes" />
       </Component>
-      <Component Id="IrcProtocolFallbackRegistration" Guid="8236D81C-95C7-4C85-A99D-22E5EF6895D5" Directory="INSTALLFOLDER" Condition="NOT FABULOR_PORTABLE AND (NOT IRC_PROTOCOL_HANDLER OR IRC_PROTOCOL_HANDLER ~&gt;&lt; &quot;fabulor.exe&quot;)" NeverOverwrite="yes">
-        <RegistryKey Root="HKLM" Key="Software\Classes\irc">
+      <!-- Costing sees the outgoing product's registrations before RemoveExistingProducts.
+           An owned fallback must be written again after the outgoing product removes it. -->
+      <Component Id="IrcProtocolFallbackRegistration" Guid="B39A11CA-982B-4519-A715-42B44392F32A" Directory="INSTALLFOLDER" Transitive="yes"
+                 Condition="NOT FABULOR_PORTABLE AND NOT IRC_PROTOCOL_DELEGATE AND (NOT IRC_PROTOCOL_HANDLER OR (FABULOR_IRC_PROTOCOL_HANDLER AND IRC_PROTOCOL_HANDLER ~= FABULOR_IRC_PROTOCOL_HANDLER))">
+        <RegistryValue Root="HKLM" Key="Software\Fabulor\Installer" Name="IrcFallback" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryKey Root="HKLM" Key="[FabulorIrcFallbackRoot]">
           <RegistryValue Type="string" Value="URL:IRC Protocol" />
-          <RegistryValue Name="URL Protocol" Type="string" Value="" KeyPath="yes" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\irc\DefaultIcon">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcFallbackRoot]\DefaultIcon">
           <RegistryValue Type="string" Value="[INSTALLFOLDER]fabulor.exe,0" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\irc\shell">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcFallbackRoot]\shell">
           <RegistryValue Type="string" Value="open" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\irc\shell\open\command">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcFallbackRoot]\shell\open\command">
           <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]fabulor.exe&quot; --url=&quot;%1&quot;" />
         </RegistryKey>
       </Component>
-      <Component Id="IrcsProtocolFallbackRegistration" Guid="12CD8341-88B1-467E-BFC2-265473D98432" Directory="INSTALLFOLDER" Condition="NOT FABULOR_PORTABLE AND (NOT IRCS_PROTOCOL_HANDLER OR IRCS_PROTOCOL_HANDLER ~&gt;&lt; &quot;fabulor.exe&quot;)" NeverOverwrite="yes">
-        <RegistryKey Root="HKLM" Key="Software\Classes\ircs">
+      <Component Id="IrcsProtocolFallbackRegistration" Guid="B8C68360-9CBF-45B5-9C84-3C955F7A7306" Directory="INSTALLFOLDER" Transitive="yes"
+                 Condition="NOT FABULOR_PORTABLE AND NOT IRCS_PROTOCOL_DELEGATE AND (NOT IRCS_PROTOCOL_HANDLER OR (FABULOR_IRCS_PROTOCOL_HANDLER AND IRCS_PROTOCOL_HANDLER ~= FABULOR_IRCS_PROTOCOL_HANDLER))">
+        <RegistryValue Root="HKLM" Key="Software\Fabulor\Installer" Name="IrcsFallback" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryKey Root="HKLM" Key="[FabulorIrcsFallbackRoot]">
           <RegistryValue Type="string" Value="URL:IRCS Protocol" />
-          <RegistryValue Name="URL Protocol" Type="string" Value="" KeyPath="yes" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\ircs\DefaultIcon">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcsFallbackRoot]\DefaultIcon">
           <RegistryValue Type="string" Value="[INSTALLFOLDER]fabulor.exe,0" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\ircs\shell">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcsFallbackRoot]\shell">
           <RegistryValue Type="string" Value="open" />
         </RegistryKey>
-        <RegistryKey Root="HKLM" Key="Software\Classes\ircs\shell\open\command">
+        <RegistryKey Root="HKLM" Key="[FabulorIrcsFallbackRoot]\shell\open\command">
           <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]fabulor.exe&quot; --url=&quot;%1&quot;" />
         </RegistryKey>
       </Component>

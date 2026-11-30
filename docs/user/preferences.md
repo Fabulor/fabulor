@@ -281,7 +281,8 @@ and listening-port range used for DCC transfers.
 
 **Proxy Server** sets the hostname, port, proxy type, and whether the proxy is
 used for all connections, IRC only, or DCC only. Supported choices shown by
-the interface are disabled, SOCKS4, SOCKS5, HTTP, and automatic detection.
+the interface are disabled, SOCKS4 (deprecated), SOCKS5, HTTP, and automatic
+detection.
 
 **Connection Health** sets TCP keepalive idle time, probe interval, and probe
 count.

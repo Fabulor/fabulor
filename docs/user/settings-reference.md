@@ -1,10 +1,7 @@
 # Fabulor Settings Reference
 
-Status: verified against the current Windows `/SET` preference registry.
-
-The 1.0.7 verification compared all 226 live Windows setting names and value
-types with this reference. The 1.0.8 additions are documented from source and
-the accepted portable candidate.
+Verified against the 231 Windows `/SET` preference names and value types in
+Fabulor 1.1.2.
 
 This page lists every setting exposed by `/SET` in the Windows build of
 Fabulor. It is a Fabulor-specific inventory, not a compatibility copy of an
@@ -150,7 +147,7 @@ dimensions, selected rows, or window state are normally maintained by Fabulor.
 | `gui_ignore_height` | Integer | Saved Ignore List window height. |
 | `gui_ignore_width` | Integer | Saved Ignore List window width. |
 | `gui_input_attr` | Boolean | Enable IRC formatting attributes in the input box. |
-| `gui_input_autocorrect` | Boolean | Local v1.0.7: opt into Windows' preferred spelling suggestion on Space, including ambiguous suggestions. Off by default; requires spell checking and an active English WinSpell dictionary. Immediate Backspace undoes a correction. Use Preferences to apply it to open input boxes. |
+| `gui_input_autocorrect` | Boolean | Apply the first available Windows spelling suggestion on Space. Off by default. Requires spell checking and an active English Windows dictionary. Immediate Backspace undoes a correction. Use Preferences to apply it to open input boxes. |
 | `gui_input_icon` | Boolean | Show the current user-mode icon beside the input box. |
 | `gui_input_nick` | Boolean | Show the current nickname beside the input box. |
 | `gui_input_spell` | Boolean | Enable input-box spell checking. |
@@ -302,7 +299,7 @@ Server-time capabilities are negotiated automatically and therefore have no
 | `net_proxy_host` | Text | Proxy hostname or address. |
 | `net_proxy_pass` | Text | **Sensitive:** proxy password. Change it through Preferences. |
 | `net_proxy_port` | Integer | Proxy TCP port. |
-| `net_proxy_type` | Integer | Proxy type: `0` disabled, `2` SOCKS4, `3` SOCKS5, `4` HTTP, `5` automatic. Retired value `1` becomes disabled. |
+| `net_proxy_type` | Integer | Proxy type: `0` disabled, `2` SOCKS4 (deprecated), `3` SOCKS5, `4` HTTP, `5` automatic. Retired value `1` becomes disabled. |
 | `net_proxy_use` | Integer | Proxy scope: `0` all connections, `1` IRC only, or `2` DCC only. |
 | `net_proxy_user` | Text | Proxy authentication username. |
 | `net_reconnect_delay` | Integer | Seconds before an automatic reconnect attempt. |

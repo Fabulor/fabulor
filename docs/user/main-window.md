@@ -255,30 +255,22 @@ box** using language codes separated by commas.
 
 ### Optional Auto-correct
 
-The local v1.0.7 candidate adds **Auto-correct while typing** on that same
-Preferences page. It is **off by default** and requires spell checking plus
-an active English Windows/WinSpell dictionary (for example, `en_AU`). The
-maintainer reported improved behaviour with this candidate on 2026-10-30;
-that focused feedback does not establish every example, undo or platform check.
+Enable **Auto-correct while typing** on that same Preferences page. It is
+**off by default** and requires spell checking and an active English Windows
+dictionary such as `en_AU`.
 
 When enabled, type a misspelling such as `sleke` or `btter`, then press **Space**.
-Fabulor uses the first available Windows spelling suggestion, in Windows' order,
-through the bundled Enchant WinSpell provider. It no longer uses a fixed typo
-list or a separate Fabulor ranking model. Every active dictionary must reject
-the original, and the selected English Windows dictionary must accept the
-replacement. If no suitable suggestion is available, the word stays unchanged.
+Fabulor uses the first available Windows spelling suggestion. Every active
+dictionary must reject the original, and the selected English Windows
+dictionary must accept the replacement. If no suitable suggestion is
+available, the word stays as typed.
 
 Windows' preferred suggestion can be wrong: `btter` can mean “better” or
 “butter”. Use immediate Backspace undo when it chooses the wrong word. Windows
-controls the proposed spelling, case and diacritics; for example, the tested
-`en_AU` checker offers `Türkiye` for `turkey`/`Turkey`. That is not a universal
-Fabulor country-name substitution rule. Personal/session dictionary words and
-known nicknames are left alone. A typo already accepted by Windows' custom dictionary is also left
-alone, rather than overriding a deliberate dictionary entry.
-
-The local follow-up fixes a WinSpell provider bug that could make session-only
-ignores persistent in Windows. New session ignores stay local to Enchant's
-dictionary lifetime; existing custom words are not automatically deleted.
+controls the proposed spelling, case and diacritics. The tested `en_AU` checker
+offers `Türkiye` for `turkey` or `Turkey`. Known nicknames and words accepted by
+an active dictionary are left as typed. **Ignore All** lasts for the current
+session. Words added to the personal dictionary persist across restarts.
 
 Press **Backspace immediately** after a correction to restore the original
 word and remove the triggering space. Pressing Space again does not instantly
@@ -306,10 +298,8 @@ The chooser limits the height of its scrolling grid to suit the display.
 
 The **Flags** category uses Fabulor's bundled colour-emoji font to display
 country flags graphically and inserts their Unicode regional-indicator
-sequences, not image data. GTK provides the search terms and catalogue; do not
-assume every two-letter country code is a searchable alias. The preceding
-custom picker and its bundled PNG artwork remain available in the source as a
-fallback during local testing.
+sequences. GTK provides the search terms and catalogue. Some two-letter
+country codes may require searching by country name instead.
 
 The appearance of inserted emoji and flags depends on the font and fallback
 fonts available to the input box, transcript or receiving IRC client.
@@ -345,8 +335,7 @@ channel privileges, it can provide:
 - channel-operator actions; and
 - reply handling.
 
-In the local v1.0.7 candidate, recognised DALnet connections also show
-**DCC Permissions (DALnet)**:
+Recognised DALnet connections also show **DCC Permissions (DALnet)**:
 
 - **Allow Files from This User** requests `/quote DCCALLOW +nickname`.
 - **Revoke File Permission** requests `/quote DCCALLOW -nickname`.
@@ -442,10 +431,11 @@ move within lists and menus, `Enter` or `Space` to activate the focused item,
 and `Escape` to close a menu or popover. Standard Windows focus indicators
 show the current keyboard target according to the active GTK4 desktop theme.
 
-Fabulor exposes labels for primary controls, menu commands, list entries, and
-emoji actions. In 1.0.8, Activity List rows also expose the network, context,
-unread counts, priority and any highlight preview to assistive technology.
-Final installed keyboard and accessibility verification is pending.
+Fabulor supplies accessibility labels for primary controls, menu commands,
+list entries and emoji actions. Activity List labels include the network,
+context, unread counts, priority and any highlight preview. In the tested
+Windows 11 setup, Narrator could announce letters as they were typed in
+Fabulor 1.1.1, but its read-current-line command could not read the chat input.
 
 ## If The Layout Looks Wrong
 
