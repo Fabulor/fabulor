@@ -28,6 +28,16 @@ Last reconciled: 2026-11-25 (1.0.9 release)
 
 ## 1.1.2 Patch
 
+- [x] Test the exact release installer on a clean Windows runner. Quiet and
+      passive installation and all four Repair cases passed. A replacement
+      IRC command and delegated IRCS handler survived Repair and uninstall.
+      The upgrade from published 1.1.1 left one Fabulor Setup 1.1.2 entry,
+      registered both protocols and uninstalled successfully afterwards.
+      [Windows acceptance run](https://github.com/Fabulor/fabulor/actions/runs/46485811265/job/142084954089)
+- [x] Verify the MSI embedded in Setup matches the separate MSI. The optional
+      portable SDK archive matches the MSI payload and loads SDK 2.54.0 in
+      the portable Python runtime. Its native dependencies imported and a
+      client was created offline. Verify downloads against `SHA256SUMS.txt`.
 - [x] Verify [#341](https://github.com/Fabulor/fabulor/issues/341) in the client.
       `/CLEAR` now shows the result in the originating transcript, with
       separate success and failure messages for disk operations. The command
