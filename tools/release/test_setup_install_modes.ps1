@@ -119,11 +119,39 @@ foreach ($mode in @('quiet', 'passive')) {
         Assert-FabulorHandlers
     }
 
+    if ($mode -eq 'quiet') {
+        # The disposable runner has just verified that both keys belong to Fabulor.
+        $ircCommand = 'HKLM:\SOFTWARE\Classes\irc\shell\open\command'
+        $ircsCommand = 'HKLM:\SOFTWARE\Classes\ircs\shell\open\command'
+        $otherHandler = '"C:\OtherIrcClient\client.exe" "%1"'
+        $otherDelegate = '{DB7C1A31-E91E-4EDB-98F9-F94C096B4F26}'
+        Set-Item -LiteralPath $ircCommand -Value $otherHandler
+        New-ItemProperty -LiteralPath $ircsCommand -Name DelegateExecute -PropertyType String -Value $otherDelegate | Out-Null
+
+        $repair = Invoke-FabulorSetup -Name 'repair-after-shell-handler-change' -Arguments '/repair /quiet'
+        if ($repair.ExitCode -ne 0 -or $repair.WindowTitles.Count -or
+            $repair.Log -notmatch 'Applying execute package: FabulorMsi, action: Repair,' -or
+            (Get-Item -LiteralPath $ircCommand).GetValue('') -ne $otherHandler -or
+            (Get-Item -LiteralPath $ircsCommand).GetValue('DelegateExecute') -ne $otherDelegate) {
+            throw 'Repair did not preserve the replacement IRC handlers.'
+        }
+    }
+
     $removal = Invoke-FabulorSetup -Name "uninstall-after-$mode" -Arguments '/uninstall /quiet'
     if ($removal.ExitCode -ne 0 -or $removal.WindowTitles.Count -or
         $removal.Log -notmatch 'Apply complete, result: 0x0,' -or
         $removal.Log -match 'Launched registered bundle uninstall') {
         throw "Quiet uninstall failed or displayed a window after /$mode install."
+    }
+    if ($mode -eq 'quiet') {
+        if ((Get-Item -LiteralPath $ircCommand).GetValue('') -ne $otherHandler -or
+            (Get-Item -LiteralPath $ircsCommand).GetValue('') -ne $expectedCommand -or
+            (Get-Item -LiteralPath $ircsCommand).GetValue('DelegateExecute') -ne $otherDelegate) {
+            throw 'Uninstall did not preserve the replacement IRC handlers.'
+        }
+        Clear-Item -LiteralPath $ircCommand
+        Remove-ItemProperty -LiteralPath $ircsCommand -Name DelegateExecute
+        Clear-Item -LiteralPath $ircsCommand
     }
     Assert-CleanRunner
 }

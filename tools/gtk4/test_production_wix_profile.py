@@ -375,8 +375,6 @@ class ProductionWixProfileTests(unittest.TestCase):
             cleanup_method,
         )
 
-        self.assertIn('Key="Software\\Classes\\irc"', components)
-        self.assertIn('Key="Software\\Classes\\ircs"', components)
         for component_id, scheme, prog_id in (
             ("IrcProtocolFallbackRegistration", "irc", "Fabulor.Url.Irc"),
             ("IrcsProtocolFallbackRegistration", "ircs", "Fabulor.Url.IrcSecure"),
@@ -389,6 +387,7 @@ class ProductionWixProfileTests(unittest.TestCase):
             )
             self.assertIsNotNone(component)
             self.assertIsNone(component.get("NeverOverwrite"))
+            self.assertEqual(component.get("Transitive"), "yes")
             self.assertEqual(
                 component.get("Condition"),
                 f"NOT FABULOR_PORTABLE AND NOT {delegate_property} AND "
@@ -412,19 +411,37 @@ class ProductionWixProfileTests(unittest.TestCase):
                 self.assertEqual(search.get("Name"), name)
                 self.assertEqual(search.get("Type"), "raw")
                 self.assertEqual(search.get("Bitness"), "always64")
-            clear_ownership = components_root.find(
-                f".//w:SetProperty[@Id='{owned_property}']",
-                WIX_NS,
+                clear_ownership = components_root.find(
+                    f".//w:SetProperty[@Id='{property_id}']", WIX_NS
+                )
+                self.assertIsNotNone(clear_ownership)
+                self.assertEqual(clear_ownership.get("Before"), "AppSearch")
+                self.assertEqual(clear_ownership.get("Sequence"), "execute")
+
+            root_property = f"Fabulor{scheme.title()}FallbackRoot"
+            default_root = components_root.find(
+                f".//w:Property[@Id='{root_property}']", WIX_NS
             )
-            self.assertIsNotNone(clear_ownership)
-            self.assertEqual(clear_ownership.get("Before"), "AppSearch")
-            self.assertEqual(clear_ownership.get("Sequence"), "execute")
-        self.assertEqual(
-            components.count(
-                'Name="URL Protocol" Type="string" Value="" KeyPath="yes"'
-            ),
-            2,
-        )
+            guard = components_root.find(
+                f".//w:SetProperty[@Id='{root_property}']", WIX_NS
+            )
+            self.assertEqual(default_root.get("Value"), rf"Software\Classes\{scheme}")
+            self.assertEqual(guard.get("After"), "AppSearch")
+            self.assertEqual(guard.get("Sequence"), "execute")
+            self.assertEqual(
+                guard.get("Value"), rf"Software\Fabulor\Installer\SuppressedProtocolFallback\{scheme}"
+            )
+            self.assertEqual(
+                guard.get("Condition"),
+                f"{delegate_property} OR ({handler_property} AND "
+                f"(NOT {owned_property} OR NOT ({handler_property} ~= {owned_property})))",
+            )
+            marker = component.find("w:RegistryValue[@KeyPath='yes']", WIX_NS)
+            self.assertEqual(marker.get("Key"), r"Software\Fabulor\Installer")
+            self.assertTrue(all(
+                key.get("Key").startswith(f"[{root_property}]")
+                for key in component.findall("w:RegistryKey", WIX_NS)
+            ))
         self.assertIn('Key="Software\\Classes\\Fabulor.Url.Irc"', components)
         self.assertIn(
             'Key="Software\\Classes\\Fabulor.Url.IrcSecure"', components
@@ -446,6 +463,8 @@ class ProductionWixProfileTests(unittest.TestCase):
         )
         self.assertIn('this.DeleteOwnedIrcProtocolSchemeClaim("irc");', bootstrapper)
         self.assertIn('this.DeleteOwnedIrcProtocolSchemeClaim("ircs");', bootstrapper)
+        self.assertIn('commandKey?.GetValue("DelegateExecute") != null', bootstrapper)
+        self.assertIn('this.PathsEqual(match.Groups["launcher"].Value, installedLauncher)', bootstrapper)
         self.assertIn("RegexOptions.IgnoreCase | RegexOptions.CultureInvariant", bootstrapper)
         self.assertIn(r'--url=""%1""', bootstrapper)
 
