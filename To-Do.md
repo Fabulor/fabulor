@@ -785,31 +785,38 @@ The WinGet acceptance and Microsoft Store tracks are separate.
       and [optional SDK installation and import](#110-release-candidate).
       Record [1.0.8 Repair](#108-release), the 1.1.0 maintenance tests and
       updater-retirement upgrade verification from the release gate.
+- [x] Record installed [command](docs/user/commands.md) coverage for CTCP
+      `VERSION`, custom CTCP replies and `/ME` in channel and chat contexts.
+      See the [1.1.1 CTCP checks](#107-development-and-release).
+- [x] Confirm [tray](docs/user/sounds-and-alerts.md) minimise and restore and
+      opening Preferences from the tray menu in the
+      [installed Windows tray test](docs/gtk4/archive/validation-log.md#gtk4-stage-9-native-windows-tray-acceptance-pass-28).
 
 Remaining installed walkthroughs:
 
 - [ ] Follow [Getting Started](docs/user/getting-started.md) and
       [Networks and Connections](docs/user/networks-and-connections.md) from a
       fresh profile. Confirm first connection, SASL sign-in, and the documented
-      Network List steps for saving auto-connect and autojoin options.
-- [ ] Finish the installed [Main Window](docs/user/main-window.md) walkthrough,
-      including keyboard access to Preferences, Network List, menus and add-on
-      windows. Retest Narrator read-back after the investigation tracked in
-      [1.0.7 follow-up](#107-development-and-release).
+      Network List steps for saving auto-connect and autojoin options. Earlier
+      startup tests used networks with those options already configured.
 - [ ] Verify the remaining [command examples](docs/user/commands.md) and their
       required server, channel or private-message contexts on the installed build.
 - [ ] Verify the full [Preferences](docs/user/preferences.md) page inventory,
-      general Save and Cancel behaviour, and which changes require a restart.
-- [ ] Verify profile `.hct` selection, remaining desktop-theme light and dark
-      variants, rollback and recovery. See [Themes and Colours](docs/user/themes-and-colours.md).
+      general OK and Cancel behaviour, and which changes require a restart.
+- [ ] Verify selection of a profile `.hct` palette, additional desktop-theme
+      light and dark variants, and backup and recovery. Earlier installed tests
+      covered the bundled palette's preview and rollback and returning from
+      an imported dark desktop theme to System default. See
+      [Themes and Colours](docs/user/themes-and-colours.md).
 - [ ] Verify Windows notifications, taskbar and tray attention, and global and
       per-tab suppression. See [Sounds and Alerts](docs/user/sounds-and-alerts.md).
 - [ ] Verify saved history and log paths, persistence, and the scope of
       `/CLEAR HISTORY` and `/CLEAR LOG` in an isolated installed profile.
       See [Input History and Conversation Logs](docs/user/history-and-logs.md).
-- [ ] Follow [Add-ons](docs/user/addons.md) through installation and startup
-      reporting for each simple language, manual loading, manifest opt-in,
-      blacklist handling and recovery with `--no-plugins`.
+- [ ] Follow the documented [Add-ons](docs/user/addons.md) installation and
+      startup reporting steps for C#, Python and Tcl. Verify manual loading,
+      manifest opt-in, blacklist handling and recovery with `--no-plugins`.
+      The basic simple add-on loading checks are recorded above.
 - [ ] Verify [Security and Privacy](docs/user/security-and-privacy.md) steps for
       TLS warnings, Credential Manager, encrypted profile storage, removal of
       a client certificate and local-data paths.
@@ -820,6 +827,9 @@ Remaining installed walkthroughs:
       from an older client profile, including network recreation, compatible
       Python imports, current Tcl and C# requirements, theme and sound transfer,
       and the guidance for retired features.
+
+The remaining [Main Window](docs/user/main-window.md) keyboard navigation and
+Narrator checks are tracked together in [Remaining Checks](#remaining-checks).
 
 ## Distribution And Future Signing
 
