@@ -50,6 +50,12 @@ Last reconciled: 2026-11-25 (1.0.9 release)
       server or channel leaves other groups collapsed and expands the selected
       channel's group when needed. On 2026-12-01, the maintainer confirmed the
       scrolling issue was resolved in the client.
+- [x] Record tester-reported Wine compatibility for Fabulor 1.1.2. The tester
+      reported running the client without encountering errors on Debian GNU/Linux
+      13.8 (trixie), kernel `6.12.121+deb13-amd64`, with Wine `10.0~repack-6`.
+      The installed packages included `wine64` (amd64), `wine32` (i386), and
+      `libwine` for both architectures.
+      The installation method and individual features exercised were unrecorded.
 
 ## 1.1.1 Patch
 
