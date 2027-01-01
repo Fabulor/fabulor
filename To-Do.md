@@ -540,7 +540,8 @@ On 2026-11-22, the maintainer confirmed that live testing of the
 Broader performance soak and release coverage are tracked below. The
 [1.0.7 release](https://github.com/Fabulor/fabulor/releases/tag/v1.0.7)
 uses the unsigned installer accepted during the 250% picker retest.
-The WinGet acceptance and Microsoft Store tracks are separate.
+Fabulor is available through WinGet. Microsoft Store packaging remains a
+separate consideration.
 
 ## 1.0 Release Gate
 
@@ -839,9 +840,10 @@ Narrator checks are tracked together in [Remaining Checks](#remaining-checks).
 
 ## Distribution And Future Signing
 
-On 2026-10-04 the maintainer selected WinGet as the next distribution route,
-with Microsoft Store packaging deferred. Fabulor will not pursue SignPath
-Foundation. The WiX candidate remains unsigned; WinGet does not sign it.
+Fabulor is available through GitHub Releases and the
+[public WinGet source](docs/user/getting-started.md#install-with-winget).
+Microsoft Store packaging is deferred. Fabulor will not pursue SignPath
+Foundation. The WiX installer remains unsigned; WinGet does not sign it.
 
 - [x] Complete a SignPath Foundation eligibility audit covering repository
       visibility, GPLv3 and bundled-component licensing, release status,
@@ -891,7 +893,12 @@ Foundation. The WiX candidate remains unsigned; WinGet does not sign it.
 - [x] Submit Fabulor to `microsoft/winget-pkgs`. Microsoft merged
       [1.0.7](https://github.com/microsoft/winget-pkgs/pull/481583) and
       [1.0.9](https://github.com/microsoft/winget-pkgs/pull/488260).
-- [ ] Verify the published install path using the public WinGet source.
+- [x] Confirm public WinGet availability. After
+      [publishing run #397265](https://dev.azure.com/shine-oss/winget-pkgs/_build/results?buildId=397265)
+      succeeded on 2027-01-01, an exact search found `Fabulor.Fabulor`.
+      WinGet listed 1.0.9 and 1.0.7 and selected the official 1.0.9 installer.
+- [ ] Install Fabulor from the public WinGet source and verify that
+      `winget list --id Fabulor.Fabulor --exact` detects the installed version.
 - [ ] Consider Microsoft Store packaging separately after WinGet distribution.
 - [ ] If signing is selected later, review build provenance and approval
       controls, verify Authenticode and RFC 3161 timestamps, test the signed

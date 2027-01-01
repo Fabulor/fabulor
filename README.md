@@ -43,15 +43,20 @@ A GTK4 IRC client for Windows 11+, inspired by [XChat](https://xchat.org/) | [
 
 Fabulor targets Windows 11 x64. Windows 10 use remains best-effort and unsupported.
 
-See the [latest release][latest-release-link] for the stable Windows installer.
+Download the [latest Windows installer][latest-release-link] or install
+Fabulor from the public WinGet catalogue in PowerShell:
+
+```powershell
+winget install --id Fabulor.Fabulor --exact --source winget
+```
+
+New releases can take time to appear in WinGet.
+[Check available versions](docs/user/getting-started.md#install-with-winget)
+before installing.
+
 The [change log](ChangeLog.md) records release changes, including the 1.0.8
 Activity List and unread counts. The [roadmap](To-Do.md#108-release)
 records 1.0.8 test results and installer validation.
-
-Microsoft has accepted Fabulor's [1.0.7](https://github.com/microsoft/winget-pkgs/pull/481583)
-and [1.0.9](https://github.com/microsoft/winget-pkgs/pull/488260) WinGet manifests.
-[Check which versions WinGet offers](docs/user/getting-started.md#install-fabulor)
-before installing.
 
 ---
 X-Chat ("xchat") Copyright (c) 1998-2010 by Peter Zelezny.\

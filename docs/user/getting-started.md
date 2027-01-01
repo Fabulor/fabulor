@@ -9,7 +9,7 @@ language-runtime installation is not required for ordinary use.
 You need:
 
 - a 64-bit Windows 11 computer;
-- the Fabulor setup program supplied by the project;
+- WinGet or the Fabulor installer from GitHub Releases;
 - permission to approve the Windows administrator prompt; and
 - the address and account details for an IRC network or bouncer.
 
@@ -30,12 +30,20 @@ or replace a code-signing certificate.
 
 Proceed only when all of the following are true:
 
-1. You downloaded the installer from the official `Fabulor/fabulor` GitHub
-   Releases page.
+1. The installer came from the official `Fabulor/fabulor` GitHub Releases page,
+   either directly or through the public WinGet source.
 2. The filename and version match the release notes.
 3. The installer's SHA-256 hash matches the hash published with that release.
 
-Open PowerShell in the folder containing the download and calculate its hash:
+For WinGet, check the installer URL and SHA-256 for the version you intend
+to install. Replace `1.0.9` with your chosen version:
+
+```powershell
+winget show --id Fabulor.Fabulor --exact --source winget --version 1.0.9
+```
+
+For a manual download, open PowerShell in the folder containing the installer
+and calculate its hash:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\FabulorSetup-v1.1.2.exe
@@ -54,19 +62,32 @@ explicitly on its release page.
 
 ## Install Fabulor
 
-To check which versions are available through WinGet, run this in PowerShell:
+### Install With WinGet
+
+Fabulor is available in the public WinGet catalogue as `Fabulor.Fabulor`.
+To see which versions WinGet offers, run this in PowerShell:
 
 ```powershell
 winget show --id Fabulor.Fabulor --exact --source winget --versions
 ```
 
-If the latest version listed is the one you want, run
-`winget install --id Fabulor.Fabulor --exact --source winget` and approve the
-administrator prompt. Otherwise, download the installer from the
-[official releases](https://github.com/Fabulor/fabulor/releases) and follow
-the steps below.
+New releases can take time to appear in WinGet. If the version you want is
+missing, [install it from GitHub](#install-from-github).
+
+To install the latest version in the WinGet catalogue, run:
+
+```powershell
+winget install --id Fabulor.Fabulor --exact --source winget
+```
+
+Approve the Windows administrator prompt. For a choice of features or Portable
+mode, add `--interactive` to the install command to open Setup.
 
 ### Install From GitHub
+
+Download the versioned setup program from the
+[official releases](https://github.com/Fabulor/fabulor/releases) and
+[verify its hash](#windows-smartscreen-and-unsigned-installers).
 
 1. Start the versioned setup program you downloaded, such as `FabulorSetup-v1.1.2.exe`.
 2. Approve the Windows administrator prompt.
