@@ -13,10 +13,9 @@ will not pursue SignPath Foundation further, following the maintainer's
 
 No signing service or certificate is currently active. Until signing is
 explicitly announced on a release page, published Fabulor installers must be
-treated as unsigned even when their hashes are provided. This also applies to
-the final `1.0.6` WiX installer and planned WinGet distribution. WinGet does not
-add an Authenticode signature to the installer. Windows SmartScreen
-may therefore warn before running them.
+treated as unsigned even when their hashes are provided. This includes the
+final `1.0.6` WiX installer. WinGet does not add an Authenticode signature
+to the installer. Windows SmartScreen may warn before installation.
 
 ## Team Roles
 

@@ -54,9 +54,19 @@ explicitly on its release page.
 
 ## Install Fabulor
 
-WinGet distribution is being prepared and is not yet announced as available.
-Until the manifest is accepted, use the official GitHub release installer.
-Microsoft Store packaging is a separate future task.
+To check which versions are available through WinGet, run this in PowerShell:
+
+```powershell
+winget show --id Fabulor.Fabulor --exact --source winget --versions
+```
+
+If the latest version listed is the one you want, run
+`winget install --id Fabulor.Fabulor --exact --source winget` and approve the
+administrator prompt. Otherwise, download the installer from the
+[official releases](https://github.com/Fabulor/fabulor/releases) and follow
+the steps below.
+
+### Install From GitHub
 
 1. Start the versioned setup program you downloaded, such as `FabulorSetup-v1.1.2.exe`.
 2. Approve the Windows administrator prompt.

@@ -882,9 +882,15 @@ Foundation. The WiX candidate remains unsigned; WinGet does not sign it.
       WingetCreate, the `WINGET_PUBLISH_TOKEN` repository secret, verified
       versioned release assets, and multi-file manifests. Stable release events
       prepare review artefacts only; submission requires a manual run with
-      `submit` selected. Hosted execution remains to be verified after merge.
-- [ ] After acceptance and publication of immutable release assets, submit the
-      manifest to `microsoft/winget-pkgs` and verify its published install path.
+      `submit` selected. Use matching 1.28.0 schemas and `ManifestVersion` values
+      in all three manifests and include `PrivacyUrl` in the en-GB locale.
+- [ ] Verify the manual submission step on the next approved release. The
+      [last manual run](https://github.com/Fabulor/fabulor/actions/runs/46101493703)
+      failed at submission.
+- [x] Submit Fabulor to `microsoft/winget-pkgs`. Microsoft merged
+      [1.0.7](https://github.com/microsoft/winget-pkgs/pull/481583) and
+      [1.0.9](https://github.com/microsoft/winget-pkgs/pull/488260).
+- [ ] Verify the published install path using the public WinGet source.
 - [ ] Consider Microsoft Store packaging separately after WinGet distribution.
 - [ ] If signing is selected later, review build provenance and approval
       controls, verify Authenticode and RFC 3161 timestamps, test the signed

@@ -89,17 +89,18 @@ jobs:
             throw 'GitHub asset digest mismatch.'
           }
           $folder = 'winget-manifests'
+          $manifestVersion = '1.28.0'
           New-Item $folder -ItemType Directory | Out-Null
           @"
-          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.10.0.schema.json
+          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.${manifestVersion}.schema.json
           PackageIdentifier: Fabulor.Fabulor
           PackageVersion: $version
           DefaultLocale: en-GB
           ManifestType: version
-          ManifestVersion: 1.10.0
+          ManifestVersion: $manifestVersion
           "@ | Set-Content "$folder/Fabulor.Fabulor.yaml" -Encoding utf8
           @"
-          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.${manifestVersion}.schema.json
           PackageIdentifier: Fabulor.Fabulor
           PackageVersion: $version
           PackageLocale: en-GB
@@ -107,6 +108,7 @@ jobs:
           PublisherUrl: https://github.com/Fabulor
           PackageName: Fabulor
           PackageUrl: https://github.com/Fabulor/fabulor
+          PrivacyUrl: https://github.com/Fabulor/fabulor/blob/main/PRIVACY.md
           License: GPL-3.0-only
           LicenseUrl: https://github.com/Fabulor/fabulor/blob/main/Licence.md
           ShortDescription: A modern GTK4 IRC client for Windows 11 with Python, Tcl and C# add-ons.
@@ -117,10 +119,10 @@ jobs:
             - gtk4
           ReleaseNotesUrl: https://github.com/Fabulor/fabulor/releases/tag/$env:RELEASE_TAG
           ManifestType: defaultLocale
-          ManifestVersion: 1.10.0
+          ManifestVersion: $manifestVersion
           "@ | Set-Content "$folder/Fabulor.Fabulor.locale.en-GB.yaml" -Encoding utf8
           @"
-          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+          # yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.${manifestVersion}.schema.json
           PackageIdentifier: Fabulor.Fabulor
           PackageVersion: $version
           Installers:
@@ -146,7 +148,7 @@ jobs:
                   UpgradeCode: '{D9F4A5C2-7F3B-4F9E-9A21-3C8F6B7E4A10}'
                   InstallerType: burn
           ManifestType: installer
-          ManifestVersion: 1.10.0
+          ManifestVersion: $manifestVersion
           "@ | Set-Content "$folder/Fabulor.Fabulor.installer.yaml" -Encoding utf8
           winget validate --manifest $folder --disable-interactivity
           if ($LASTEXITCODE -ne 0) { throw 'WinGet manifest validation failed.' }
