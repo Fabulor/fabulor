@@ -884,9 +884,10 @@ Foundation. The WiX candidate remains unsigned; WinGet does not sign it.
       prepare review artefacts only; submission requires a manual run with
       `submit` selected. Use matching 1.28.0 schemas and `ManifestVersion` values
       in all three manifests and include `PrivacyUrl` in the en-GB locale.
-- [ ] Verify the manual submission step on the next approved release. The
+- [ ] Verify fork sync and submission on the next approved release. The
       [last manual run](https://github.com/Fabulor/fabulor/actions/runs/46101493703)
-      failed at submission.
+      failed while syncing the fork. Manual submissions now fast-forward the
+      publishing account's `winget-pkgs` fork before running WingetCreate.
 - [x] Submit Fabulor to `microsoft/winget-pkgs`. Microsoft merged
       [1.0.7](https://github.com/microsoft/winget-pkgs/pull/481583) and
       [1.0.9](https://github.com/microsoft/winget-pkgs/pull/488260).
