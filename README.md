@@ -48,6 +48,11 @@ The [change log](ChangeLog.md) records release changes, including the 1.0.8
 Activity List and unread counts. The [roadmap](To-Do.md#108-release)
 records 1.0.8 test results and installer validation.
 
+Microsoft has accepted Fabulor's [1.0.7](https://github.com/microsoft/winget-pkgs/pull/481583)
+and [1.0.9](https://github.com/microsoft/winget-pkgs/pull/488260) WinGet manifests.
+[Check which versions WinGet offers](docs/user/getting-started.md#install-fabulor)
+before installing.
+
 ---
 X-Chat ("xchat") Copyright (c) 1998-2010 by Peter Zelezny.\
 HexChat ("hexchat") Copyright (c) 2009-2014 by Berke Viktor.\
@@ -64,11 +69,8 @@ Fabulor is licensed under the GNU General Public License version 3.0 only. The c
 scope, accountable team roles, review requirements, and manual release
 approval boundary.
 
-Fabulor is preparing WinGet distribution, with Microsoft Store packaging
-planned for later consideration. Availability will be announced after local
-installer testing and acceptance of the manifest. No signing service or
-certificate is active, and Fabulor is no longer pursuing SignPath Foundation.
-The WiX installer remains unsigned and can trigger a Windows SmartScreen
+No signing service or certificate is active, and Fabulor is no longer pursuing
+SignPath Foundation. The WiX installer remains unsigned and can trigger a Windows SmartScreen
 warning. WinGet distribution does not sign the installer.
 
 ## Acknowledgements

@@ -63,8 +63,7 @@ GitHub hosts the source repository, issue tracker, workflow records, and
 release downloads. Users who choose to visit those services are subject to
 [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-Fabulor is preparing WinGet distribution and may consider Microsoft Store
-packaging later. Users who invoke WinGet or visit Microsoft services are
+If you use WinGet or visit other Microsoft services, you are
 subject to [Microsoft's privacy statement](https://privacy.microsoft.com/privacystatement).
 Fabulor itself does not contact those services to check for updates.
 
