@@ -172,12 +172,23 @@ jobs:
             throw 'WingetCreate hash mismatch.'
           }
 
+      - name: Sync WinGet fork with Microsoft
+        if: github.event_name == 'workflow_dispatch' && inputs.submit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_PUBLISH_TOKEN }}
+        run: |
+          if (-not $env:GH_TOKEN) { throw 'WINGET_PUBLISH_TOKEN is not configured.' }
+          $owner = gh api user --jq .login
+          if ($LASTEXITCODE -ne 0 -or -not $owner) { throw 'Could not identify the WinGet publishing account.' }
+          gh repo sync "$owner/winget-pkgs" --source microsoft/winget-pkgs --branch master
+          if ($LASTEXITCODE -ne 0) { throw "Could not fast-forward $owner/winget-pkgs. Check the fork and token permissions before retrying." }
+
       - name: Submit manifests to Microsoft community repository
         if: github.event_name == 'workflow_dispatch' && inputs.submit
         shell: pwsh
         env:
           WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_PUBLISH_TOKEN }}
         run: |
-          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { throw 'WINGET_PUBLISH_TOKEN is not configured.' }
           ./wingetcreate.exe submit --no-open winget-manifests
           if ($LASTEXITCODE -ne 0) { throw 'WinGet submission failed; review output before retrying.' }
